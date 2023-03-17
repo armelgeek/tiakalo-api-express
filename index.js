@@ -79,6 +79,11 @@ function string_to_slug(str) {
 
   return str;
 }
+
+
+
+
+
 // Vérifier si l'utilisateur a un rôle spécifique
 function hasRole(req, roleName) {
   const user = req.user;
@@ -176,34 +181,60 @@ const authenticateUser = (req, res, next) => {
   });
 };
 
+// Définition de l'endpoint pour la requête GET/artists?q=${input}
 app.get('/artists', (req, res) => {
-  const searchTerm = req.query.q?.trim();
-
-  if (searchTerm) {
+  try {
+    const input = req.query.q;
+    const page = req.query.page ? parseInt(req.query.page) : 1;
+    const limit = req.query.limit ? parseInt(req.query.limit) : 10;
+    const offset = (page - 1) * limit;
+    const countQuery = 'SELECT COUNT(*) AS count FROM artists' + (input ? ' WHERE name LIKE ?' : '');
+    const dataQuery = 'SELECT * FROM artists' + (input ? ' WHERE name LIKE ?' : '') + ' LIMIT ? OFFSET ?';
+    
     connection.execute(
-      'SELECT * FROM artists WHERE name LIKE ?',
-      [`%${searchTerm}%`],
-      (error, results, fields) => {
+      countQuery,
+      input ? [`%${input}%`] : [],
+      (error, countResult, fields) => {
         if (error) {
           console.error(error);
-          res.status(500).json({ error: 'Server error' });
-        } else {
-          res.json(results);
+          res.status(500).send('Une erreur est survenue lors de la récupération des tags.');
+          return;
         }
+
+        const total = countResult[0].count;
+
+        connection.execute(
+          dataQuery,
+          input ? [`%${input}%`, limit, offset] : [limit, offset],
+          (error, dataResult, fields) => {
+            if (error) {
+              console.error(error);
+              res.status(500).send('Une erreur est survenue lors de la récupération des tags.');
+              return;
+            }
+
+            const dt = dataResult.map((row) => ({
+              id: row.id,
+              name: row.name,
+            }));
+
+            res.json({
+              page: page,
+              limit: limit,
+              total: total,
+              data: dt,
+            });
+          }
+        );
       }
     );
-  } else {
-    connection.query('SELECT * FROM artists', (err, results) => {
-      if (err) {
-        // console.log(`Error retrieving artists: ${err}`);
-        res.status(500).json({ error: 'Failed to retrieve artists' });
-        return;
-      }
-
-      res.json(results);
-    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send('Une erreur est survenue lors de la récupération des tags.');
   }
 });
+
+
 
 app.post('/songs', authenticateUser, (req, res) => {
   const userId = req.user.id;
@@ -927,20 +958,22 @@ app.put('/profilePicture',authenticateUser, upload.single('photo'), function (re
 // GET /songs?search=love&sort=play_count&page=1&pageSize=10
 //GET /songs?artist=The%20Beatles&sort=title&page=1&pageSize=10
 app.get('/songs', (req, res) => {
-  const { page, pageSize, search, sort,tags } = req.query;
+  const { page=1, pageSize=10, search, sort='created_at',tags } = req.query;
   const offset = (page - 1) * pageSize;
 
   let songs = [];
   let total = 0;
+  let totalPages = 0;
 
   // Construction de la requête SQL en fonction des paramètres
   let query = `
-  SELECT songs.*,  GROUP_CONCAT(DISTINCT CONCAT(tags.id, ':', tags.name)) as tags
+  SELECT songs.*,users.name as user_name,  GROUP_CONCAT(DISTINCT CONCAT(tags.id, ':', tags.name)) as tags
   FROM songs 
   JOIN song_artist ON songs.id = song_artist.song_id 
   JOIN artists ON song_artist.artist_id = artists.id
   LEFT JOIN lyrics ON songs.id = lyrics.song_id
   LEFT JOIN song_tag ON songs.id = song_tag.song_id
+  LEFT JOIN users ON songs.user_id = users.id
   LEFT JOIN tags ON song_tag.tag_id = tags.id`;
 
 
@@ -950,9 +983,14 @@ app.get('/songs', (req, res) => {
     query += ` ORDER BY songs.created_at DESC`;
   }
   if (search) {
+  if (req.query.lyrics == 1) {
     whereClauses.push(`(songs.title LIKE ? OR artists.name LIKE ? OR lyrics.lyrics LIKE ?)`);
     params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+  } else {
+    whereClauses.push(`(songs.title LIKE ? OR artists.name LIKE ?)`);
+    params.push(`%${search}%`, `%${search}%`);
   }
+}
 
   if (tags) {
     const tagList = tags.split(',');
@@ -984,7 +1022,7 @@ app.get('/songs', (req, res) => {
       res.status(500).send('Error retrieving songs');
     } else {
       total = rows[0].total;
-
+      totalPages = Math.ceil(total / pageSize);
       query += ` LIMIT ? OFFSET ?`;
       params.push(parseInt(pageSize), parseInt(offset));
 
@@ -1018,7 +1056,7 @@ app.get('/songs', (req, res) => {
               });
             });
           })).then(() => {
-            res.status(200).json({ songs, total, page, pageSize,tags });
+            res.status(200).json({ songs,totalPages, total, page, pageSize,tags });
           }).catch((err) => {
             console.log(err);
             res.status(500).send('Error retrieving songs');
