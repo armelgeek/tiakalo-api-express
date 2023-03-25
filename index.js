@@ -25,29 +25,29 @@ const storage = multer.diskStorage({
     cb(null, './uploads/');
   },
   filename: function (req, file, cb) {
-   crypto.randomBytes(16, (err, hash) => {
-     if (err) return cb(err)
-        const fileName = `${hash.toString('hex')}-${file.originalname}`
+    crypto.randomBytes(16, (err, hash) => {
+      if (err) return cb(err)
+      const fileName = `${hash.toString('hex')}-${file.originalname}`
       cb(null, fileName)
-   })
+    })
   }
 });
 const upload = multer({ storage: storage });
 
 const connection = mysql.createConnection({
   host: 'localhost',
-  user: 'armel',
-  password: 'Callmewanes_96',
+  user: 'root',
+  password: 'password',
   database: 'tiakalo'
 });
 
 connection.connect((err) => {
   if (err) {
-   // console.log(`Error connecting to database: ${err}`);
+    // console.log(`Error connecting to database: ${err}`);
     return;
   }
 
- // console.log('Connected to database successfully!');
+  // console.log('Connected to database successfully!');
 });
 const transporter = nodemailer.createTransport({
   host: '0.0.0.0', // votre serveur SMTP
@@ -190,8 +190,8 @@ app.get('/artists', (req, res) => {
     const offset = (page - 1) * limit;
     const countQuery = 'SELECT COUNT(*) AS count FROM artists' + (input ? ' WHERE name LIKE ?' : '');
     const dataQuery = 'SELECT * FROM artists' + (input ? ' WHERE name LIKE ?' : '') + ' LIMIT ? OFFSET ?';
-    
-    connection.execute(
+
+    connection.query(
       countQuery,
       input ? [`%${input}%`] : [],
       (error, countResult, fields) => {
@@ -203,7 +203,7 @@ app.get('/artists', (req, res) => {
 
         const total = countResult[0].count;
 
-        connection.execute(
+        connection.query(
           dataQuery,
           input ? [`%${input}%`, limit, offset] : [limit, offset],
           (error, dataResult, fields) => {
@@ -233,6 +233,7 @@ app.get('/artists', (req, res) => {
     res.status(500).send('Une erreur est survenue lors de la récupération des tags.');
   }
 });
+
 
 
 
@@ -331,6 +332,50 @@ app.post('/songs', authenticateUser, (req, res) => {
             }
           });
         }
+        connection.query('SELECT * FROM tags WHERE name = ?', ['tout'], (error, results, fields) => {
+          if (error) {
+            return connection.rollback(() => {
+              throw error;
+            });
+          }
+
+          if (results.length === 0) { // si le tag n'existe pas, l'ajouter à la base de données
+            const tag = {
+              name: 'tout'
+            };
+            connection.query('INSERT INTO tags SET ?', tag, (error, results, fields) => {
+              if (error) {
+                return connection.rollback(() => {
+                  throw error;
+                });
+              }
+              console.log('Tag "tout" created successfully');
+            });
+          }
+        });
+        connection.query('SELECT id FROM tags WHERE name = ?', ['tout'], (error, results, fields) => {
+          if (error) {
+            return connection.rollback(() => {
+              throw error;
+            });
+          }
+
+          const toutTagId = results[0].id;
+
+          const songTag = {
+            song_id: songId,
+            tag_id: toutTagId
+          };
+
+          connection.query('INSERT INTO song_tag SET ?', songTag, (error, results, fields) => {
+            if (error) {
+              return connection.rollback(() => {
+                throw error;
+              });
+            }
+            console.log('Link between song and "tout" tag created successfully');
+          });
+        });
 
         // Boucle pour insérer chaque tag dans la table song_tag
         for (let i = 0; i < tagNames.length; i++) {
@@ -404,6 +449,7 @@ app.post('/songs', authenticateUser, (req, res) => {
     });
   });
 });
+
 app.put('/songs/:id', authenticateUser, (req, res, next) => {
   const songId = req.params.id;
   const userId = req.user.id;
@@ -431,29 +477,89 @@ app.put('/songs/:id', authenticateUser, (req, res, next) => {
 
         connection.query('DELETE FROM song_artist WHERE song_id = ?', songId, (error, results, fields) => {
           if (error) return connection.rollback(() => next(error));
-          
+
           // Boucle pour insérer chaque artiste collaborateur dans la table song_artist
           const insertArtistPromises = artistNames.map((artistName) => {
             return new Promise((resolve, reject) => {
-              connection.query('INSERT INTO artists SET ? ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)', { name: artistName }, (error, results, fields) => {
+              connection.query('SELECT id FROM artists WHERE name = ?', artistName, (error, results, fields) => {
                 if (error) {
                   reject(error);
                 } else {
-                  const artistId = results.insertId || results.updateId;
-                  connection.query('INSERT INTO song_artist SET ?', { song_id: songId, artist_id: artistId }, (error, results, fields) => {
-                    if (error) {
-                      reject(error);
-                    } else {
-                      resolve();
-                    }
-                  });
+                  let artistId;
+                  if (results.length === 0) {
+                    // L'artiste n'existe pas dans la table, donc l'insérer
+                    connection.query('INSERT INTO artists SET ?', { name: artistName }, (error, results, fields) => {
+                      if (error) {
+                        reject(error);
+                      } else {
+                        artistId = results.insertId;
+                        resolve();
+                      }
+                    });
+                  } else {
+                    // L'artiste existe déjà dans la table
+                    artistId = results[0].id;
+                    resolve();
+                  }
+
+                  // Si l'artiste a été inséré ou existe déjà, l'ajouter à la table song_artist
+                  if (artistId !== undefined) {
+                    connection.query('INSERT INTO song_artist SET ?', { song_id: songId, artist_id: artistId }, (error, results, fields) => {
+                      if (error) {
+                        reject(error);
+                      } else {
+                        resolve();
+                      }
+                    });
+                  }
                 }
               });
             });
           });
-          
+
           Promise.all(insertArtistPromises)
             .then(() => {
+
+              connection.query('SELECT id FROM tags WHERE name = ?', 'tout', (error, results, fields) => {
+                if (error) {
+                  return connection.rollback(() => next(error));
+                }
+
+                let toutTagId;
+                if (results.length === 0) {
+                  connection.query('INSERT INTO tags SET ?', { name: 'tout' }, (error, results, fields) => {
+                    if (error) {
+                      return connection.rollback(() => next(error));
+                    }
+                    toutTagId = results.insertId;
+
+                    // Insérer le tag "tout" dans la table song_tag pour cette musique
+                    connection.query('INSERT INTO song_tag SET ?', { song_id: songId, tag_id: toutTagId }, (error, results, fields) => {
+                      if (error) {
+                        return connection.rollback(() => next(error));
+                      }
+                    });
+                  });
+                } else {
+                  toutTagId = results[0]['id'];
+                  // Vérifier si le tag "tout" est déjà associé à cette musique
+                  connection.query('SELECT * FROM song_tag WHERE song_id = ? AND tag_id = ?', [songId, toutTagId], (error, results, fields) => {
+                    if (error) {
+                      return connection.rollback(() => next(error));
+                    }
+
+                    if (results.length === 0) {
+                      // Insérer le tag "tout" dans la table song_tag pour cette musique
+                      connection.query('INSERT INTO song_tag SET ?', { song_id: songId, tag_id: toutTagId }, (error, results, fields) => {
+                        if (error) {
+                          return connection.rollback(() => next(error));
+                        }
+                      });
+                    }
+                  });
+                }
+              });
+
               // Boucle pour insérer chaque tag dans la table song_tag
               const insertTagPromises = tagNames.map((tagName) => {
                 return new Promise((resolve, reject) => {
@@ -473,7 +579,7 @@ app.put('/songs/:id', authenticateUser, (req, res, next) => {
                   });
                 });
               });
-              
+
               Promise.all(insertTagPromises)
                 .then(() => {
                   connection.commit((error) => {
@@ -524,7 +630,7 @@ app.get('/songs/:id', (req, res) => {
         }
 
         // Récupérer la liste des tags correspondant à l'ID de la chanson
-        connection.query('SELECT tags.* FROM tags JOIN song_tag ON tags.id = song_tag.tag_id WHERE song_tag.song_id = ?', songId, (err, tags) => {
+        connection.query('SELECT tags.* FROM tags JOIN song_tag ON tags.id = song_tag.tag_id WHERE song_tag.song_id = ? AND tags.name != "tout"', songId, (err, tags) => {
           if (err) {
             return res.status(500).send(err.message);
           }
@@ -535,7 +641,7 @@ app.get('/songs/:id', (req, res) => {
             ...song,
             lyrics: lrc.lyrics || null,
             artist_names: artists.length == 0 ? [] : artists.map(ar => ar.name),
-            selectedArtists: artists.map(ar => ({id: ar.id,name:ar.name})),
+            selectedArtists: artists.map(ar => ({ id: ar.id, name: ar.name })),
             tag_names: tags.length == 0 ? [] : tags.map(tag => tag.name)
           };
 
@@ -549,9 +655,9 @@ app.get('/songs/:id', (req, res) => {
 
 
 // Endpoint pour récupérer le profil de l'utilisateur courant
-app.get('/me', authenticateUser,checkIfSuspended, (req, res) => {
+app.get('/me', authenticateUser, checkIfSuspended, (req, res) => {
   const userId = req.user.id;
-  
+
   connection.execute(
     'SELECT * FROM users WHERE id = ?',
     [userId],
@@ -613,7 +719,7 @@ app.post('/user/:id/suspend', (req, res) => {
 });
 
 
-app.delete('/songs/:id',authenticateUser, (req, res) => {
+app.delete('/songs/:id', authenticateUser, (req, res) => {
   const songId = req.params.id;
   connection.beginTransaction((err) => {
     if (err) throw err;
@@ -716,7 +822,7 @@ app.post('/login', (req, res) => {
         if (err) res.status(500).send('Erreur serveur');
         if (!result && !user.is_blocked) {
           res.status(401).json({ message: 'L\'email ou le mot de passe est incorrect.' });
-           // Incrémenter le compteur de tentatives de connexion infructueuses
+          // Incrémenter le compteur de tentatives de connexion infructueuses
           connection.query('UPDATE users SET failed_login_attempts = failed_login_attempts + 1 WHERE id = ?', user.id, (error, results, fields) => {
             if (error) res.status(500).send('Erreur serveur');
 
@@ -727,33 +833,33 @@ app.post('/login', (req, res) => {
               });
             }
           });
-            return;
+          return;
         }
-        
-          if (user.is_blocked) {
-            res.status(403).json({ message: 'Ce compte est bloqué.' });
-              return;
-          }
+
+        if (user.is_blocked) {
+          res.status(403).json({ message: 'Ce compte est bloqué.' });
+          return;
+        }
         else if (user.suspended_until && new Date(user.suspended_until) > new Date()) {
-            res.status(403).json({ message: 'Account suspended until ' + new Date(user.suspended_until).toLocaleString() });
+          res.status(403).json({ message: 'Account suspended until ' + new Date(user.suspended_until).toLocaleString() });
         } else {
-         connection.query('UPDATE users SET failed_login_attempts = 0 WHERE id = ?', user.id, (error, results, fields) => {
+          connection.query('UPDATE users SET failed_login_attempts = 0 WHERE id = ?', user.id, (error, results, fields) => {
             if (error) res.status(500).send('Erreur serveur');
           });
-         connection.query('UPDATE users SET is_blocked = false WHERE id = ?', user.id, (error, results, fields) => {
-                if (error) res.status(500).send('Erreur serveur');
-         });
+          connection.query('UPDATE users SET is_blocked = false WHERE id = ?', user.id, (error, results, fields) => {
+            if (error) res.status(500).send('Erreur serveur');
+          });
           // Générer un token JWT valide avec les informations d'identification de l'utilisateur
-          const accessToken = jwt.sign({ id: user.id, email: user.email,username: user.name,photo: user.photo }, process.env.JWT_SECRET, { expiresIn: '15m' });
-          const refreshToken = jwt.sign({ id: user.id, email: user.email,username: user.name,photo: user.photo }, process.env.REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
+          const accessToken = jwt.sign({ id: user.id, email: user.email, username: user.name, photo: user.photo }, process.env.JWT_SECRET, { expiresIn: '15m' });
+          const refreshToken = jwt.sign({ id: user.id, email: user.email, username: user.name, photo: user.photo }, process.env.REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
           connection.query('UPDATE users SET refresh_token = ? WHERE id = ?', [refreshToken, user.id], (error, results, fields) => {
-              if (error) res.status(500).send('Erreur serveur');
+            if (error) res.status(500).send('Erreur serveur');
           });
 
 
-            res.status(200).json({ accessToken, refreshToken });
+          res.status(200).json({ accessToken, refreshToken });
         }
-       
+
       });
     }
   });
@@ -775,7 +881,7 @@ app.post('/refresh-token', (req, res) => {
         return res.sendStatus(403);
       } else {
         // Générer un nouveau token JWT valide avec les informations d'identification de l'utilisateur
-        const token = jwt.sign({ id: user.id, email: user.email,username: user.name,photo: user.photo }, process.env.JWT_SECRET, { expiresIn: '15m' });
+        const token = jwt.sign({ id: user.id, email: user.email, username: user.name, photo: user.photo }, process.env.JWT_SECRET, { expiresIn: '15m' });
         res.status(200).json({ token });
       }
     });
@@ -797,7 +903,7 @@ app.post('/password/reset', (req, res) => {
     // Générer un nouveau code de réinitialisation
     const code = generateRandomCode(); // Générer un code aléatoire de 4 chiffres
     const expirationDate = new Date(); // Récupérer la date actuelle
-  //  expirationDate.setMinutes(expirationDate.getMinutes() + 10); // Ajouter 10 minutes à la date actuelle
+    //  expirationDate.setMinutes(expirationDate.getMinutes() + 10); // Ajouter 10 minutes à la date actuelle
     expirationDate.setMinutes(expirationDate.getMinutes() + 10); // Ajouter 10 minutes à la date actuelle
 
     // Insérer le nouveau code de réinitialisation dans la base de données
@@ -847,7 +953,7 @@ app.post('/password/new', (req, res) => {
         };
         transporter.sendMail(mailOptions, (error, info) => {
           if (error) throw error;
-    //      console.log('Code de réinitialisation envoyé :', newCode);
+          //      console.log('Code de réinitialisation envoyé :', newCode);
         });
         return res.status(404).json({ message: 'The code has expired. A new code has been sent to your email.' });
       });
@@ -933,7 +1039,7 @@ app.put('/users/:id', authenticateUser, async (req, res) => {
 });
 
 // Mettre à jour la photo de profil de l'utilisateur
-app.put('/profilePicture',authenticateUser, upload.single('photo'), function (req, res) {
+app.put('/profilePicture', authenticateUser, upload.single('photo'), function (req, res) {
   // Vérifier que l'utilisateur est connecté
   if (!req.user.id) {
     return res.status(401).json({ message: 'Vous devez être connecté pour effectuer cette action.' });
@@ -952,13 +1058,13 @@ app.put('/profilePicture',authenticateUser, upload.single('photo'), function (re
     if (err) {
       return res.status(500).json({ message: 'Une erreur est survenue lors de la mise à jour de la photo de profil.' });
     }
-    return res.status(200).json({ photoUrl: photoUrl,message: 'La photo de profil a été mise à jour avec succès.' });
+    return res.status(200).json({ photoUrl: photoUrl, message: 'La photo de profil a été mise à jour avec succès.' });
   });
 });
 // GET /songs?search=love&sort=play_count&page=1&pageSize=10
 //GET /songs?artist=The%20Beatles&sort=title&page=1&pageSize=10
 app.get('/songs', (req, res) => {
-  const { page=1, pageSize=10, search, sort='created_at',tags } = req.query;
+  const { page = 1, pageSize = 10, search, artistId, sort = 'created_at', tags } = req.query;
   const offset = (page - 1) * pageSize;
 
   let songs = [];
@@ -983,17 +1089,23 @@ app.get('/songs', (req, res) => {
     query += ` ORDER BY songs.created_at DESC`;
   }
   if (search) {
-  if (req.query.lyrics == 1) {
-    whereClauses.push(`(songs.title LIKE ? OR artists.name LIKE ? OR lyrics.lyrics LIKE ?)`);
-    params.push(`%${search}%`, `%${search}%`, `%${search}%`);
-  } else {
-    whereClauses.push(`(songs.title LIKE ? OR artists.name LIKE ?)`);
-    params.push(`%${search}%`, `%${search}%`);
+    if (req.query.lyrics == 1) {
+      whereClauses.push(`(songs.title LIKE ? OR artists.name LIKE ? OR lyrics.lyrics LIKE ?)`);
+      params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+    } else {
+      whereClauses.push(`(songs.title LIKE ? OR artists.name LIKE ?)`);
+      params.push(`%${search}%`, `%${search}%`);
+    }
   }
-}
-
+  if (artistId) {
+    whereClauses.push(`artists.id = ?`);
+    params.push(artistId);
+  }
   if (tags) {
-    const tagList = tags.split(',');
+    let tagList = tags.split(',');
+    if (tagList.includes('tous')) {
+      tagList = ['tout'];
+    }
     const tagPlaceholders = tagList.map(() => '?').join(', ');
     whereClauses.push(`tags.name IN (${tagPlaceholders})`);
     params.push(...tagList);
@@ -1028,23 +1140,23 @@ app.get('/songs', (req, res) => {
 
       connection.query(query, params, function (err, songsResult) {
         if (err) {
-          console.log('eror',err);
+          console.log('eror', err);
           res.status(500).send('Error retrieving songs');
         } else {
           songs = songsResult;
 
           // Ajouter les artistes pour chaque chanson
           // Ajouter les artistes et les tags pour chaque chanson
-    Promise.all(songs.map(song => {
-    return new Promise((resolve, reject) => {
-      connection.query(`SELECT artists.id AS artist_id, artists.name AS artist_name FROM song_artist JOIN artists ON song_artist.artist_id = artists.id WHERE song_artist.song_id = ?`, [song.id], function (err, artistsResult) {
-        if (err) {
-          reject(err);
-        } else {
-          const artistNames = artistsResult.map(artist => artist.artist_name).join(', ');
-          song.artists = artistNames;
-          connection.query(`SELECT tags.id AS tag_id, tags.name AS tag_name FROM song_tag JOIN tags ON song_tag.tag_id = tags.id WHERE song_tag.song_id = ?`, [song.id], function (err, tagsResult) {
-                      if (err) {
+          Promise.all(songs.map(song => {
+            return new Promise((resolve, reject) => {
+              connection.query(`SELECT artists.id AS artist_id, artists.name AS artist_name FROM song_artist JOIN artists ON song_artist.artist_id = artists.id WHERE song_artist.song_id = ?`, [song.id], function (err, artistsResult) {
+                if (err) {
+                  reject(err);
+                } else {
+                  const artistNames = artistsResult.map(artist => artist.artist_name).join(', ');
+                  song.artists = artistNames;
+                  connection.query(`SELECT tags.id AS tag_id, tags.name AS tag_name FROM song_tag JOIN tags ON song_tag.tag_id = tags.id WHERE song_tag.song_id = ?`, [song.id], function (err, tagsResult) {
+                    if (err) {
                       reject(err);
                     } else {
                       const tagNames = tagsResult.map(tag => tag.tag_name).join(', ');
@@ -1056,7 +1168,7 @@ app.get('/songs', (req, res) => {
               });
             });
           })).then(() => {
-            res.status(200).json({ songs,totalPages, total, page, pageSize,tags });
+            res.status(200).json({ songs, totalPages, total, page, pageSize, tags });
           }).catch((err) => {
             console.log(err);
             res.status(500).send('Error retrieving songs');
@@ -1069,10 +1181,13 @@ app.get('/songs', (req, res) => {
 
 
 
-app.get('/songs/:id/lyrics', async (req, res) => {
-  try {
-    const songId = req.params.id;
-    const [rows] = await connection.query('SELECT lyrics FROM lyrics WHERE song_id = ?', [songId]);
+app.get('/songs/:id/lyrics', function (req, res) {
+  const songId = req.params.id;
+  connection.query('SELECT lyrics FROM lyrics WHERE song_id = ?', [songId], function (err, rows, fields) {
+    if (err) {
+      //console.log(err);
+      return res.status(500).send('Error retrieving lyrics');
+    }
 
     if (rows.length === 0) {
       return res.status(404).json({ message: 'Lyrics not found' });
@@ -1080,10 +1195,7 @@ app.get('/songs/:id/lyrics', async (req, res) => {
 
     const lyrics = rows[0].lyrics;
     res.status(200).json({ lyrics });
-  } catch (err) {
-    //console.log(err);
-    res.status(500).send('Error retrieving lyrics');
-  }
+  });
 });
 
 // POST /songs/:songId/lyrics/corrections
@@ -1169,7 +1281,7 @@ function applyCorrection(originalText, correctionText) {
       newText += part.value;
     }
   });
-  
+
   return newText;
 }
 app.put('/songs/:songId/lyrics/corrections/:correctionId/status', (req, res) => {
@@ -1308,46 +1420,46 @@ app.post('/songs/:songId/lyrics/corrections/:correctionId/vote', async (req, res
   }
 });
 
-app.post('/lyrics/:lyric_id/versions', function(req, res) {
+app.post('/lyrics/:lyric_id/versions', function (req, res) {
   var lyricId = req.params.lyric_id;
   var lyrics = req.body.lyrics;
   var author = req.body.author;
   var message = req.body.message || null;
-  
+
   // Récupère l'entrée actuelle des paroles
-  connection.query('SELECT * FROM lyrics WHERE id = ?', [lyricId], function(error, results, fields) {
+  connection.query('SELECT * FROM lyrics WHERE id = ?', [lyricId], function (error, results, fields) {
     if (error) {
       console.error(error);
       res.status(500).json({ error: 'Error retrieving current lyrics' });
       return;
     }
     var currentLyrics = results[0].lyrics;
-    
+
     // Ajoute une nouvelle entrée dans la table lyric_versions pour stocker la version précédente
-    connection.query('INSERT INTO lyric_versions (lyric_id, lyrics) VALUES (?, ?)', [lyricId, currentLyrics], function(error, results, fields) {
+    connection.query('INSERT INTO lyric_versions (lyric_id, lyrics) VALUES (?, ?)', [lyricId, currentLyrics], function (error, results, fields) {
       if (error) {
         console.error(error);
         res.status(500).json({ error: 'Error creating new lyric version' });
         return;
       }
       var newVersionId = results.insertId;
-      
+
       // Met à jour l'entrée actuelle des paroles avec les nouvelles paroles
-      connection.query('UPDATE lyrics SET lyrics = ? WHERE id = ?', [lyrics, lyricId], function(error, results, fields) {
+      connection.query('UPDATE lyrics SET lyrics = ? WHERE id = ?', [lyrics, lyricId], function (error, results, fields) {
         if (error) {
           console.error(error);
           res.status(500).json({ error: 'Error updating current lyrics' });
           return;
         }
-        
+
         // Ajoute un nouveau commit pour lier la version précédente et la nouvelle version
-        connection.query('INSERT INTO commits (previous_version_id, new_version_id, author, message) VALUES (?, ?, ?, ?)', [results.insertId, newVersionId, author, message], function(error, results, fields) {
+        connection.query('INSERT INTO commits (previous_version_id, new_version_id, author, message) VALUES (?, ?, ?, ?)', [results.insertId, newVersionId, author, message], function (error, results, fields) {
           if (error) {
             console.error(error);
             res.status(500).json({ error: 'Error creating new commit' });
             return;
           }
-          
+
           res.json({ versionId: newVersionId, commitId: results.insertId });
         });
       });
@@ -1469,7 +1581,7 @@ app.post('/songs/:songId/lyrics/merge', (req, res) => {
   // Récupérer les versions actuelle et nouvelle de la chanson
   const getCurrentVersionQuery = 'SELECT * FROM lyrics WHERE id = ? AND song_id = ?';
   const getNewVersionQuery = 'SELECT * FROM lyric_versions WHERE id = ? AND lyric_id = ?';
-  connection.query(getCurrentVersionQuery, [currentVersionId, songId], function(error, currentVersionResults) {
+  connection.query(getCurrentVersionQuery, [currentVersionId, songId], function (error, currentVersionResults) {
     if (error) {
       return res.status(500).send({ message: 'Une erreur est survenue lors de la récupération de la version actuelle des paroles.' });
     }
@@ -1477,7 +1589,7 @@ app.post('/songs/:songId/lyrics/merge', (req, res) => {
       return res.status(404).send({ message: 'La version actuelle des paroles est introuvable.' });
     }
 
-    connection.query(getNewVersionQuery, [newVersionId, currentVersionResults[0].lyric_id], function(error, newVersionResults) {
+    connection.query(getNewVersionQuery, [newVersionId, currentVersionResults[0].lyric_id], function (error, newVersionResults) {
       if (error) {
         return res.status(500).send({ message: 'Une erreur est survenue lors de la récupération de la nouvelle version des paroles.' });
       }
@@ -1493,7 +1605,7 @@ app.post('/songs/:songId/lyrics/merge', (req, res) => {
 
       // Mettre à jour la version actuelle des paroles avec la fusion
       const updateCurrentVersionQuery = 'UPDATE lyrics SET lyrics = ? WHERE id = ?';
-      connection.query(updateCurrentVersionQuery, [mergedLyrics, currentVersionId], function(error, results) {
+      connection.query(updateCurrentVersionQuery, [mergedLyrics, currentVersionId], function (error, results) {
         if (error) {
           return res.status(500).send({ message: 'Une erreur est survenue lors de la mise à jour de la version actuelle des paroles.' });
         }
@@ -1700,8 +1812,8 @@ app.delete('/roles/:roleId/permissions/:permissionId', (req, res) => {
     }
   );
 });
-app.get('/users', function(req, res) {
-  connection.query('SELECT * FROM users', function(error, results, fields) {
+app.get('/users', function (req, res) {
+  connection.query('SELECT * FROM users', function (error, results, fields) {
     if (error) {
       console.log(error);
       res.status(500).send('Erreur serveur');
@@ -1763,19 +1875,25 @@ app.get("/youtube/stream/", async (req, res, next) => {
     url: filterURL,
   });
 });
-// Définition de l'endpoint pour la requête GET/tags?s=${input}
+
 app.get('/tags', (req, res) => {
   try {
-    const input = req.query.q;
     const page = req.query.page ? parseInt(req.query.page) : 1;
     const limit = req.query.limit ? parseInt(req.query.limit) : 10;
     const offset = (page - 1) * limit;
-    const countQuery = 'SELECT COUNT(*) AS count FROM tags' + (input ? ' WHERE name LIKE ?' : '');
-    const dataQuery = 'SELECT * FROM tags' + (input ? ' WHERE name LIKE ?' : '') + ' LIMIT ? OFFSET ?';
-    
-    connection.execute(
+    let dataQuery = 'SELECT tags.id, tags.name FROM tags';
+    let countQuery = 'SELECT COUNT(DISTINCT song_tag.tag_id) AS count FROM song_tag';
+      countQuery += ' JOIN tags ON song_tag.tag_id = tags.id WHERE tags.name != "tout"';
+    if (req.query.show_all && req.query.show_all.toLowerCase() === 'true') {
+      dataQuery += ' LEFT JOIN song_tag AS st ON tags.id = st.tag_id JOIN songs ON st.song_id = songs.id WHERE songs.id IS NOT NULL AND tags.name != "tout"';
+    } else {
+      dataQuery += ' LEFT JOIN song_tag AS st ON tags.id = st.tag_id WHERE tags.name != "tout"';
+    }
+    dataQuery += ' GROUP BY tags.id ORDER BY tags.name ASC LIMIT ? OFFSET ?';
+
+    connection.query(
       countQuery,
-      input ? [`%${input}%`] : [],
+      [],
       (error, countResult, fields) => {
         if (error) {
           console.error(error);
@@ -1785,9 +1903,9 @@ app.get('/tags', (req, res) => {
 
         const total = countResult[0].count;
 
-        connection.execute(
+        connection.query(
           dataQuery,
-          input ? [`%${input}%`, limit, offset] : [limit, offset],
+          [limit, offset],
           (error, dataResult, fields) => {
             if (error) {
               console.error(error);
@@ -1795,11 +1913,72 @@ app.get('/tags', (req, res) => {
               return;
             }
 
+            let dt = dataResult.map((row) => ({
+              id: row.id,
+              name: row.name === 'tout' ? 'Tous' : row.name,
+            }));
+
+            if (req.query.show_all && req.query.show_all.toLowerCase() === 'true') {
+              const toutTag = dt.find((tag) => tag.name.toLowerCase() === 'tout');
+
+              if (toutTag) {
+                dt = [toutTag, ...dt.filter((tag) => tag.id !== toutTag.id)];
+              } else {
+                dt.unshift({ id: 0, name: 'Tous' });
+              }
+
+              dt = dt.filter((tag) => tag.id !== null);
+            }
+
+            res.json({
+              page: page,
+              limit: limit,
+              total: total,
+              tags: dt,
+            });
+          }
+        );
+      }
+    );
+  } catch (error) {
+    console.error(error);
+    res.status(500).send('Une erreur est survenue lors de la récupération des tags.');
+  }
+});
+
+
+app.get('/search/tags', (req, res) => {
+  try {
+    const input = req.query.q;
+    const page = req.query.page ? parseInt(req.query.page) : 1;
+    const limit = req.query.limit ? parseInt(req.query.limit) : 10;
+    const offset = (page - 1) * limit;
+    const countQuery = 'SELECT COUNT(*) AS count FROM tags' + (input ? ' WHERE name LIKE ? AND name != "tout"' : ' WHERE name != "tout"');
+    const dataQuery = 'SELECT * FROM tags' + (input ? ' WHERE name LIKE ? AND name != "tout"' : ' WHERE name != "tout"') + ' LIMIT ? OFFSET ?';
+
+    connection.query(
+      countQuery,
+      input ? [`%${input}%`] : [],
+      (error, countResult) => {
+        if (error) {
+          console.error(error);
+          res.status(500).send('Une erreur est survenue lors de la récupération des tags.');
+          return;
+        }
+        const total = countResult[0].count;
+        connection.query(
+          dataQuery,
+          input ? [`%${input}%`, limit, offset] : [limit, offset],
+          (error, dataResult) => {
+            if (error) {
+              console.error(error);
+              res.status(500).send('Une erreur est survenue lors de la récupération des tags.');
+              return;
+            }
             const tags = dataResult.map((row) => ({
               id: row.id,
               name: row.name,
             }));
-
             res.json({
               page: page,
               limit: limit,
@@ -1818,8 +1997,13 @@ app.get('/tags', (req, res) => {
 
 
 
+
+
+
+
+
 // Lancement du serveur
 app.listen(8100, () => {
   console.log('Le serveur écoute sur le port 8100');
 });
-module.exports = {app,connection};
+module.exports = { app, connection };
