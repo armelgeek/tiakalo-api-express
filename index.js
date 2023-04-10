@@ -6,13 +6,31 @@ const ytdl = require("ytdl-core");
 const ytsr = require("@distube/ytsr");
 const jwt = require('jsonwebtoken');
 const app = express();
+const http = require('http');
+const server = http.createServer(app);
+const io = require('socket.io')(server, {
+  cors: {
+    origin: '*',
+  },
+});
 const jsdiff = require('diff');
 const nodemailer = require('nodemailer');
 const cors = require('cors');
 const multer = require('multer');
 require('dotenv').config();
-const crypto = require('crypto')
+const cheerio = require('cheerio');
+const request = require('request-promise-native');
+const crypto = require('crypto');
+const puppeteer = require('puppeteer');
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+io.on('connection', (socket) => {
+  const userId = parseInt(socket.handshake.query.userId);
+  console.log('userId', userId);
+  socket.join(userId); // rejoindre la salle correspondant à l'ID utilisateur
+  socket.on('disconnect', () => {
+    socket.leave(userId); // quitter la salle correspondant à l'ID utilisateur
+  });
+});
 app.use(cors({
   origin: '*'
 }));
@@ -81,7 +99,18 @@ function string_to_slug(str) {
 }
 
 
-
+// Fonction qui attend que l'élément avec le sélecteur donné existe
+function waitForElement(selector, $) {
+  return new Promise((resolve) => {
+    const intervalId = setInterval(() => {
+      const element = $(selector);
+      if (element.length > 0) {
+        clearInterval(intervalId);
+        resolve();
+      }
+    }, 100);
+  });
+}
 
 
 // Vérifier si l'utilisateur a un rôle spécifique
@@ -119,6 +148,37 @@ const checkIfSuspended = (req, res, next) => {
     }
   );
 };
+
+
+
+async function crawlYoutubeToMp3(videoUrl) {
+  console.log('Crawl https://www.youtubetomp3.guru ....', videoUrl);
+  const browser = await puppeteer.launch({
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox']
+  });
+  const page = await browser.newPage();
+  //await page.setViewport({ width: 1280, height: 800 });
+  await page.goto('https://www.youtubetomp3.guru/');
+  await page.waitForSelector('input[name=url]');
+  await page.$eval('input[name=url]', (el, value) => {
+    el.value = value;
+  }, videoUrl);
+  const button = await page.$('#downloadBtn');
+  await Promise.all([
+    button.click(),
+    page.waitForNavigation({ waitUntil: "domcontentloaded" })
+  ]);
+  await page.waitForFunction(() => {
+    const anchor = document.querySelector('#result');
+    return anchor && anchor.childElementCount > 0;
+  });
+  const firstLink = await page.$eval('.btn-danger', el => el.href);
+  await browser.close();
+  return firstLink;
+}
+
+
 // Fonction pour fusionner les versions des paroles
 async function mergeLyricsVersions(oldLyrics, newLyrics) {
   // Créer une copie de la nouvelle version
@@ -171,9 +231,10 @@ function findDifferenceIndex(text1, text2) {
 const authenticateUser = (req, res, next) => {
   const authHeader = req.headers.authorization;
   const token = authHeader && authHeader.split(' ')[1];
+  console.log('check lek', token);
   if (token == null) return res.status(401).json({ message: 'Authorization header missing' });
-
   // Vérifier que le token est valide
+
   jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
     if (err) return res.status(403).json({ message: 'Token invalide' });
     req.user = user;
@@ -305,7 +366,7 @@ app.post('/songs', authenticateUser, (req, res) => {
                   song_id: songId,
                   artist_id: artistId
                 };
-
+                
                 connection.query('INSERT INTO song_artist SET ?', songArtist, (error, results, fields) => {
                   if (error) {
                     return connection.rollback(() => {
@@ -657,7 +718,6 @@ app.get('/songs/:id', (req, res) => {
 // Endpoint pour récupérer le profil de l'utilisateur courant
 app.get('/me', authenticateUser, checkIfSuspended, (req, res) => {
   const userId = req.user.id;
-
   connection.execute(
     'SELECT * FROM users WHERE id = ?',
     [userId],
@@ -674,6 +734,7 @@ app.get('/me', authenticateUser, checkIfSuspended, (req, res) => {
 
 app.put('/me', authenticateUser, (req, res) => {
   const userId = req.user.id;
+  console.log('userId', userId);
   const { name, email } = req.body;
 
   // Vérifier que le nom et l'email sont fournis
@@ -807,7 +868,6 @@ app.post('/register', (req, res) => {
 
 app.post('/login', (req, res) => {
   const { email, password } = req.body;
-
   // Vérifier si l'utilisateur existe dans la base de données
   connection.query('SELECT * FROM users WHERE email = ?', email, (error, results, fields) => {
     if (error) throw error;
@@ -856,7 +916,6 @@ app.post('/login', (req, res) => {
             if (error) res.status(500).send('Erreur serveur');
           });
 
-
           res.status(200).json({ accessToken, refreshToken });
         }
 
@@ -865,8 +924,9 @@ app.post('/login', (req, res) => {
   });
 });
 app.post('/refresh-token', (req, res) => {
-  console.log('call refresh  token api');
+
   const { refreshToken } = req.body;
+  console.log('call refresh  token api', refreshToken);
   // Vérifier si le refresh token est valide
   jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, (err, user) => {
     if (err) {
@@ -1848,6 +1908,7 @@ app.get("/youtube/search", async (req, res) => {
     });
   }
 });
+
 app.get("/youtube/stream/", async (req, res, next) => {
   let data;
   let filterURL;
@@ -1876,6 +1937,18 @@ app.get("/youtube/stream/", async (req, res, next) => {
   });
 });
 
+app.get("/youtube/stream/v2/", async (req, res, next) => {
+  let data;
+  try {
+    data = await crawlYoutubeToMp3("https://www.youtube.com/watch?v=" + req.query.videoId);
+  } catch (err) {
+    next(err);
+    return;
+  }
+  res.json({
+    url: data,
+  });
+});
 app.get('/tags', (req, res) => {
   try {
     const page = req.query.page ? parseInt(req.query.page) : 1;
@@ -1883,7 +1956,7 @@ app.get('/tags', (req, res) => {
     const offset = (page - 1) * limit;
     let dataQuery = 'SELECT tags.id, tags.name FROM tags';
     let countQuery = 'SELECT COUNT(DISTINCT song_tag.tag_id) AS count FROM song_tag';
-      countQuery += ' JOIN tags ON song_tag.tag_id = tags.id WHERE tags.name != "tout"';
+    countQuery += ' JOIN tags ON song_tag.tag_id = tags.id WHERE tags.name != "tout"';
     if (req.query.show_all && req.query.show_all.toLowerCase() === 'true') {
       dataQuery += ' LEFT JOIN song_tag AS st ON tags.id = st.tag_id JOIN songs ON st.song_id = songs.id WHERE songs.id IS NOT NULL AND tags.name != "tout"';
     } else {
@@ -1996,14 +2069,232 @@ app.get('/search/tags', (req, res) => {
 });
 
 
+app.get('/users/songs', authenticateUser, (req, res) => {
+
+  const { page = 1, pageSize = 10, search, artistId, sort = 'created_at', tags } = req.query;
+  const offset = (page - 1) * pageSize;
+
+  let songs = [];
+  let total = 0;
+  let totalPages = 0;
+
+  // Construction de la requête SQL en fonction des paramètres
+  let query = `
+  SELECT songs.*,users.name as user_name,  GROUP_CONCAT(DISTINCT CONCAT(tags.id, ':', tags.name)) as tags
+  FROM songs 
+  JOIN song_artist ON songs.id = song_artist.song_id 
+  JOIN artists ON song_artist.artist_id = artists.id
+  LEFT JOIN lyrics ON songs.id = lyrics.song_id
+  LEFT JOIN song_tag ON songs.id = song_tag.song_id
+  LEFT JOIN users ON songs.user_id = users.id
+  LEFT JOIN tags ON song_tag.tag_id = tags.id`;
 
 
+  let whereClauses = [];
+  let params = [];
+  if (!search && !sort) {
+    query += ` ORDER BY songs.created_at DESC`;
+  }
+  whereClauses.push(`songs.user_id = ?`);
+  params.push(req.user.id);
+
+  if (search) {
+    if (req.query.lyrics == 1) {
+      whereClauses.push(`(songs.title LIKE ? OR artists.name LIKE ? OR lyrics.lyrics LIKE ?)`);
+      params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+    } else {
+      whereClauses.push(`(songs.title LIKE ? OR artists.name LIKE ?)`);
+      params.push(`%${search}%`, `%${search}%`);
+    }
+  }
+  if (artistId) {
+    whereClauses.push(`artists.id = ?`);
+    params.push(artistId);
+  }
+  if (tags) {
+    let tagList = tags.split(',');
+    if (tagList.includes('tous')) {
+      tagList = ['tout'];
+    }
+    const tagPlaceholders = tagList.map(() => '?').join(', ');
+    whereClauses.push(`tags.name IN (${tagPlaceholders})`);
+    params.push(...tagList);
+  }
+  if (whereClauses.length > 0) {
+    query += ` WHERE ${whereClauses.join(' AND ')}`;
+  }
+  query += ` GROUP BY songs.id`;
+  switch (sort) {
+    case 'artist':
+      query += ` ORDER BY artists.name`;
+      break;
+    case 'title':
+      query += ` ORDER BY songs.title`;
+      break;
+    case 'play_count':
+      query += ` ORDER BY songs.play_count DESC`;
+      break;
+    default:
+      query += ` ORDER BY songs.created_at DESC`;
+  }
+
+  connection.query(`SELECT COUNT(*) as total FROM (${query}) as q`, params, function (err, rows) {
+    if (err) {
+      console.log(err);
+      res.status(500).send('Error retrieving songs');
+    } else {
+      total = rows[0].total;
+      totalPages = Math.ceil(total / pageSize);
+      query += ` LIMIT ? OFFSET ?`;
+      params.push(parseInt(pageSize), parseInt(offset));
+
+      connection.query(query, params, function (err, songsResult) {
+        if (err) {
+          console.log('eror', err);
+          res.status(500).send('Error retrieving songs');
+        } else {
+          songs = songsResult;
+
+          // Ajouter les artistes pour chaque chanson
+          // Ajouter les artistes et les tags pour chaque chanson
+          Promise.all(songs.map(song => {
+            return new Promise((resolve, reject) => {
+              connection.query(`SELECT artists.id AS artist_id, artists.name AS artist_name FROM song_artist JOIN artists ON song_artist.artist_id = artists.id WHERE song_artist.song_id = ?`, [song.id], function (err, artistsResult) {
+                if (err) {
+                  reject(err);
+                } else {
+                  const artistNames = artistsResult.map(artist => artist.artist_name).join(', ');
+                  song.artists = artistNames;
+                  connection.query(`SELECT tags.id AS tag_id, tags.name AS tag_name FROM song_tag JOIN tags ON song_tag.tag_id = tags.id WHERE song_tag.song_id = ?`, [song.id], function (err, tagsResult) {
+                    if (err) {
+                      reject(err);
+                    } else {
+                      const tagNames = tagsResult.map(tag => tag.tag_name).join(', ');
+                      song.tags = tagNames;
+                      resolve();
+                    }
+                  });
+                }
+              });
+            });
+          })).then(() => {
+            res.status(200).json({ songs, totalPages, total, page, pageSize, tags });
+          }).catch((err) => {
+            console.log(err);
+            res.status(500).send('Error retrieving songs');
+          });
+        }
+      });
+    }
+  });
+});
 
 
+// Endpoint pour incrémenter la popularité d'une musique
+app.post('/songs/popularity/:id', (req, res) => {
+  const id = req.params.id;
+  const sql = "UPDATE songs SET popularite = popularite + 1 WHERE id = ?";
+  connection.query(sql, [id], (err, result) => {
+    if (err) {
+      console.error(err);
+      res.sendStatus(500);
+    } else {
+      console.log(`Popularité de la musique avec l'ID ${id} incrémentée`);
+      res.sendStatus(200);
+    }
+  });
+});
+app.get('/tkn', async (req, res) => {
+  const browser = await puppeteer.launch();
+  const page = await browser.newPage();
+
+  // Naviguer vers la page de la chanson
+  await page.goto('https://tononkira.serasera.org/hira/erick-manana/zakeliny-mama');
+
+  // Attendre que la classe .print.my-3.fst-italic apparaisse dans le DOM
+  await page.waitForSelector('#main > div.row.g-3.py-3 > div.col-md-8');
+
+  // Récupérer tous les éléments <br> de la classe .print.my-3.fst-italic
+  const brElements = await page.$$('#main > div.row.g-3.py-3 > div.col-md-8');
+  console.log(brElements);
+  // Extraire le texte de chaque élément <br>
+  const lyrics = await Promise.all(brElements.map(async (brElement) => {
+    const textHandle = await brElement.getProperty('nextSibling');
+    const text = await textHandle.jsonValue();
+    return text.trim();
+  }));
+
+  console.log(lyrics.join('\n'));
+
+  await browser.close();
+
+})
+const connectedUsers = {};
+app.get('/send', (req, res) => {
+  // Envoyer une notification à tous les utilisateurs connectés
+  const userId = 16;
+  io.to(userId).emit('notification', {
+    title: 'Nouvelle musique en attente de validation',
+    message: `La musique haja a été ajoutée et est en attente de validation.`,
+  });
+  res.send('Notification envoyée.');
+})
+
+
+app.post('/notifications', (req, res) => {
+  const { userId, message, type } = req.body;
+
+  if (!userId || !message || !type) {
+    return res.status(400).json({ error: 'Missing required parameters' });
+  }
+
+  const sql = 'INSERT INTO notifications (user_id, message, type) VALUES (?, ?, ?)';
+  connection.query(sql, [userId, message, type], (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ error: 'An error occurred while adding the notification' });
+    }
+    return res.status(201).json({ message: 'Notification added successfully' });
+  });
+});
+
+// get unread notification
+app.get('/notifications', authenticateUser, (req, res) => {
+  const userId = req.user.id;
+  connection.query('SELECT * FROM notifications WHERE user_id = ? AND is_read = 0', [userId], (error, results, fields) => {
+    if (error) {
+      res.status(500).send({ error: 'Error retrieving notifications.' });
+    } else {
+      res.send(results);
+    }
+  });
+});
+//marquer comme lu
+app.put('/notifications/:id', (req, res) => {
+  const id = req.params.id;
+  connection.query('UPDATE notifications SET is_read = 1 WHERE id = ?', [id], (error, results, fields) => {
+    if (error) {
+      res.status(500).send({ error: 'Error updating notification.' });
+    } else {
+      res.send({ message: 'Notification marked as read.' });
+    }
+  });
+});
+//supprimer une notification
+app.delete('/notifications/:id', (req, res) => {
+  const id = req.params.id;
+  connection.query('DELETE FROM notifications WHERE id = ?', [id], (error, results, fields) => {
+    if (error) {
+      res.status(500).send({ error: 'Error deleting notification.' });
+    } else {
+      res.send({ message: 'Notification deleted.' });
+    }
+  });
+});
 
 
 // Lancement du serveur
-app.listen(8100, () => {
+server.listen(8100, () => {
   console.log('Le serveur écoute sur le port 8100');
 });
 module.exports = { app, connection };
