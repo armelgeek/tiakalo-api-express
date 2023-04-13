@@ -25,7 +25,7 @@ const puppeteer = require('puppeteer');
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 io.on('connection', (socket) => {
   const userId = parseInt(socket.handshake.query.userId);
-  console.log('userId', userId);
+  // console.log('userId', userId);
   socket.join(userId); // rejoindre la salle correspondant à l'ID utilisateur
   socket.on('disconnect', () => {
     socket.leave(userId); // quitter la salle correspondant à l'ID utilisateur
@@ -231,7 +231,7 @@ function findDifferenceIndex(text1, text2) {
 const authenticateUser = (req, res, next) => {
   const authHeader = req.headers.authorization;
   const token = authHeader && authHeader.split(' ')[1];
-  console.log('check lek', token);
+
   if (token == null) return res.status(401).json({ message: 'Authorization header missing' });
   // Vérifier que le token est valide
 
@@ -366,7 +366,7 @@ app.post('/songs', authenticateUser, (req, res) => {
                   song_id: songId,
                   artist_id: artistId
                 };
-                
+
                 connection.query('INSERT INTO song_artist SET ?', songArtist, (error, results, fields) => {
                   if (error) {
                     return connection.rollback(() => {
@@ -734,7 +734,7 @@ app.get('/me', authenticateUser, checkIfSuspended, (req, res) => {
 
 app.put('/me', authenticateUser, (req, res) => {
   const userId = req.user.id;
-  console.log('userId', userId);
+  //console.log('userId', userId);
   const { name, email } = req.body;
 
   // Vérifier que le nom et l'email sont fournis
@@ -751,7 +751,9 @@ app.put('/me', authenticateUser, (req, res) => {
         console.error(error);
         res.status(500).json({ error: 'Une erreur est survenue lors de la mise à jour des informations de compte.' });
       } else {
-        res.status(200).json({ message: 'Les informations de compte ont été mises à jour avec succès.' });
+        // Générer un token JWT valide avec les informations d'identification de l'utilisateur
+        const accessToken = jwt.sign({ id: userId, email: email, username: name, photo: req.user.photo }, process.env.JWT_SECRET, { expiresIn: '15m' });
+        res.status(200).json({ token: accessToken, message: 'Les informations de compte ont été mises à jour avec succès.' });
       }
     }
   );
@@ -825,6 +827,7 @@ app.delete('/songs/:id', authenticateUser, (req, res) => {
 });
 app.post('/register', (req, res) => {
   const { username, email, password, confirmPassword } = req.body;
+  const photo = "https://ui-avatars.com/api/?name="+username;
 
   // Vérifier si l'utilisateur existe déjà
   connection.query('SELECT * FROM users WHERE email = ?', [email], (error, results, fields) => {
@@ -845,7 +848,7 @@ app.post('/register', (req, res) => {
           res.status(500).json({ error: 'Server error' });
         } else {
           // Ajouter l'utilisateur à la base de données
-          connection.query('INSERT INTO users (name, email, password) VALUES (?, ?, ?)', [username, email, hash], (error, results, fields) => {
+          connection.query('INSERT INTO users (name, email,photo, password) VALUES (?, ?, ?,?)', [username, email,photo, hash], (error, results, fields) => {
             if (error) {
               console.error(error);
               res.status(500).json({ error: 'Server error' });
@@ -855,6 +858,7 @@ app.post('/register', (req, res) => {
                 id: results.insertId,
                 username,
                 email,
+                photo
               };
               res.status(200).json({ user });
             }
@@ -868,8 +872,10 @@ app.post('/register', (req, res) => {
 
 app.post('/login', (req, res) => {
   const { email, password } = req.body;
+  console.log(req.body);
   // Vérifier si l'utilisateur existe dans la base de données
   connection.query('SELECT * FROM users WHERE email = ?', email, (error, results, fields) => {
+
     if (error) throw error;
 
     if (results.length === 0) {
@@ -915,7 +921,6 @@ app.post('/login', (req, res) => {
           connection.query('UPDATE users SET refresh_token = ? WHERE id = ?', [refreshToken, user.id], (error, results, fields) => {
             if (error) res.status(500).send('Erreur serveur');
           });
-
           res.status(200).json({ accessToken, refreshToken });
         }
 
@@ -984,11 +989,29 @@ app.post('/password/reset', (req, res) => {
     });
   });
 });
-app.post('/password/new', (req, res) => {
+app.post('/password/reset/verify', (req, res) => {
   const email = req.body.email;
   const code = req.body.code;
-  const newPassword = req.body.new_password;
 
+  // Vérifier si le code de réinitialisation est valide
+  connection.query('SELECT * FROM password_reset_tokens WHERE email = ? AND code = ? AND expires_at > NOW()', [email, code], (error, results) => {
+    if (error) throw error;
+
+    if (results.length === 0) {
+      // Le code de réinitialisation n'est pas valide
+      return res.status(400).json({ message: "Le code de réinitialisation n'est pas valide" });
+    }
+
+    // Le code de réinitialisation est valide
+    res.status(200).json({ message: "Le code de réinitialisation est valide" });
+  });
+});
+app.post('/password/new', (req, res) => {
+
+  const email = req.body.email;
+  const code = req.body.code;
+  const newPassword = req.body.newPassword;
+console.log(req.body);
   connection.query('SELECT * FROM password_reset_tokens WHERE email = ? AND code = ?', [email, code], (error, results, fields) => {
     if (error) throw error;
 
@@ -1609,7 +1632,7 @@ app.post('/lyrics/:lyric_id/versions/:version_id/comments', async (req, res) => 
     console.error(err);
     res.status(500).json({ error: 'Error adding comment' });
   } finally {
-    connection.end();
+  //  connection.end();
   }
 });
 // Endpoint pour récupérer une version des paroles
