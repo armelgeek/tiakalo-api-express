@@ -27,7 +27,7 @@
     "request-promise-native": "^1.0.9",
     "socket.io": "^4.6.1",
     "supertest": "^6.3.3",
-    "ytdl-core": "https://github.com/khlevon/node-ytdl-core.git#v4.11.3-patch.1"
+    "ytdl-core": "npm:@distube/ytdl-core@^4.11.9"
   },
   "devDependencies": {
     "chai": "^4.3.7",
