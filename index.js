@@ -1832,9 +1832,9 @@ app.get("/songs", (req, res) => {
   if (search) {
     if (req.query.lyrics == 1) {
       whereClauses.push(
-        `(songs.title LIKE ? OR artists.name LIKE ? OR lyrics.lyrics LIKE ?)`
+        `(lyrics.lyrics LIKE ?)`
       );
-      params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+      params.push(`%${search}%`);
     } else {
       whereClauses.push(`(songs.title LIKE ? OR artists.name LIKE ?)`);
       params.push(`%${search}%`, `%${search}%`);
