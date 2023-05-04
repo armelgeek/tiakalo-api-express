@@ -21,6 +21,7 @@ require("dotenv").config();
 const crypto = require("crypto");
 const puppeteer = require("puppeteer");
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+const BLOCKED_DURATION_SECONDS = 30;
 io.on("connection", (socket) => {
   const userId = parseInt(socket.handshake.query.userId);
   // console.log('userId', userId);
@@ -445,6 +446,7 @@ app.post("/songs", authenticateUser, (req, res) => {
   const lyrics = req.body.lyrics;
   const artistNames = req.body.artist_names;
   const tagNames = req.body.tag_names;
+  let artistIds = [];
   connection.beginTransaction((err) => {
     if (err) throw err;
 
@@ -505,14 +507,12 @@ app.post("/songs", authenticateUser, (req, res) => {
                             throw error;
                           });
                         }
-
                         const artistId = results.insertId; // récupérer l'ID de l'artiste inséré
-
+                        artistIds.push(artistId);
                         const songArtist = {
                           song_id: songId,
                           artist_id: artistId,
                         };
-
                         connection.query(
                           "INSERT INTO song_artist SET ?",
                           songArtist,
@@ -524,12 +524,56 @@ app.post("/songs", authenticateUser, (req, res) => {
                             }
                           }
                         );
+
+                        connection.query(
+                          "SELECT id FROM tags WHERE name = ?",
+                          ["tout"],
+                          (error, results, fields) => {
+                            if (error) {
+                              return connection.rollback(() => {
+                                throw error;
+                              });
+                            }
+
+                            const toutTagId = results[0].id;
+                            connection.query(
+                              "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
+                              [artistId, toutTagId],
+                              (error, results, fields) => {
+                                if (error) {
+                                  return connection.rollback(() => {
+                                    throw error;
+                                  });
+                                }
+                                if (results.length === 0) {
+                                  connection.query(
+                                    "INSERT INTO artist_tag SET ?",
+                                    {
+                                      artist_id: artistId,
+                                      tag_id: toutTagId,
+                                    },
+                                    (error, results, fields) => {
+                                      if (error) {
+                                        return connection.rollback(() => {
+                                          throw error;
+                                        });
+                                      }
+                                      console.log(
+                                        'Link between artist and "tout" tag created successfully'
+                                      );
+                                    }
+                                  );
+                                }
+                              }
+                            );
+                          }
+                        );
                       }
                     );
                   } else {
                     // si l'artiste existe, ajouter le lien avec le morceau
                     const artistId = results[0].id;
-
+                    artistIds.push(artistId);
                     const songArtist = {
                       song_id: songId,
                       artist_id: artistId,
@@ -546,11 +590,58 @@ app.post("/songs", authenticateUser, (req, res) => {
                         }
                       }
                     );
+
+                    // tags
+
+                    connection.query(
+                      "SELECT id FROM tags WHERE name = ?",
+                      ["tout"],
+                      (error, results, fields) => {
+                        if (error) {
+                          return connection.rollback(() => {
+                            throw error;
+                          });
+                        }
+
+                        const toutTagId = results[0].id;
+
+                        connection.query(
+                          "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
+                          [artistId, toutTagId],
+                          (error, results, fields) => {
+                            if (error) {
+                              return connection.rollback(() => {
+                                throw error;
+                              });
+                            }
+                            if (results.length === 0) {
+                              connection.query(
+                                "INSERT INTO artist_tag SET ?",
+                                {
+                                  artist_id: artistId,
+                                  tag_id: toutTagId,
+                                },
+                                (error, results, fields) => {
+                                  if (error) {
+                                    return connection.rollback(() => {
+                                      throw error;
+                                    });
+                                  }
+                                  console.log(
+                                    'Link between artist and "tout" tag created successfully'
+                                  );
+                                }
+                              );
+                            }
+                          }
+                        );
+                      }
+                    );
                   }
                 }
               );
             }
-            connection.query(
+            /**connection.query(
               "SELECT * FROM tags WHERE name = ?",
               ["tout"],
               (error, results, fields) => {
@@ -579,7 +670,7 @@ app.post("/songs", authenticateUser, (req, res) => {
                   );
                 }
               }
-            );
+            );**/
             connection.query(
               "SELECT id FROM tags WHERE name = ?",
               ["tout"],
@@ -661,6 +752,35 @@ app.post("/songs", authenticateUser, (req, res) => {
                             }
                           }
                         );
+                        for (let a = 0; a < artistIds.length; a++) {
+                          connection.query(
+                            "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
+                            [artistIds[a], tagId],
+                            (error, results, fields) => {
+                              if (error) {
+                                return connection.rollback(() => {
+                                  throw error;
+                                });
+                              }
+                              if (results.length === 0) {
+                                connection.query(
+                                  "INSERT INTO artist_tag SET ?",
+                                  {
+                                    artist_id: artistIds[a],
+                                    tag_id: tagId,
+                                  },
+                                  (error, results, fields) => {
+                                    if (error) {
+                                      return connection.rollback(() => {
+                                        throw error;
+                                      });
+                                    }
+                                  }
+                                );
+                              }
+                            }
+                          );
+                        }
                       }
                     );
                   } else {
@@ -683,6 +803,35 @@ app.post("/songs", authenticateUser, (req, res) => {
                         }
                       }
                     );
+                    for (let a = 0; a < artistIds.length; a++) {
+                      connection.query(
+                        "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
+                        [artistIds[a], tagId],
+                        (error, results, fields) => {
+                          if (error) {
+                            return connection.rollback(() => {
+                              throw error;
+                            });
+                          }
+                          if (results.length === 0) {
+                            connection.query(
+                              "INSERT INTO artist_tag SET ?",
+                              {
+                                artist_id: artistIds[a],
+                                tag_id: tagId,
+                              },
+                              (error, results, fields) => {
+                                if (error) {
+                                  return connection.rollback(() => {
+                                    throw error;
+                                  });
+                                }
+                              }
+                            );
+                          }
+                        }
+                      );
+                    }
                   }
                 }
               );
@@ -722,7 +871,7 @@ app.put("/songs/:id", authenticateUser, (req, res, next) => {
   const lyrics = req.body.lyrics;
   const artistNames = req.body.artist_names; // tableau des noms d'artistes collaborateurs
   const tagNames = req.body.tag_names; // tableau des noms de tags
-
+  let artistIds = [];
   connection.beginTransaction((err) => {
     if (err) return next(err);
 
@@ -789,6 +938,7 @@ app.put("/songs/:id", authenticateUser, (req, res, next) => {
                               }
                             );
                           }
+                          artistIds.push(artistId);
                         }
                       }
                     );
@@ -828,28 +978,30 @@ app.put("/songs/:id", authenticateUser, (req, res, next) => {
                                   }
                                 }
                               );
-                            }
-                          );
-                        } else {
-                          toutTagId = results[0]["id"];
-                          // Vérifier si le tag "tout" est déjà associé à cette musique
-                          connection.query(
-                            "SELECT * FROM song_tag WHERE song_id = ? AND tag_id = ?",
-                            [songId, toutTagId],
-                            (error, results, fields) => {
-                              if (error) {
-                                return connection.rollback(() => next(error));
-                              }
-
-                              if (results.length === 0) {
-                                // Insérer le tag "tout" dans la table song_tag pour cette musique
+                              for (let a = 0; a < artistIds.length; a++) {
                                 connection.query(
-                                  "INSERT INTO song_tag SET ?",
-                                  { song_id: songId, tag_id: toutTagId },
+                                  "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
+                                  [artistIds[a], toutTagId],
                                   (error, results, fields) => {
                                     if (error) {
                                       return connection.rollback(() =>
                                         next(error)
+                                      );
+                                    }
+                                    if (results.length === 0) {
+                                      connection.query(
+                                        "INSERT INTO artist_tag SET ?",
+                                        {
+                                          artist_id: artistIds[a],
+                                          tag_id: toutTagId,
+                                        },
+                                        (error, results, fields) => {
+                                          if (error) {
+                                            return connection.rollback(() =>
+                                              next(error)
+                                            );
+                                          }
+                                        }
                                       );
                                     }
                                   }
@@ -857,6 +1009,75 @@ app.put("/songs/:id", authenticateUser, (req, res, next) => {
                               }
                             }
                           );
+                        } else {
+                          toutTagId = results[0]["id"];
+                          return new Promise((resolve, reject) => {
+                            // Vérifier si le tag "tout" existe dans les tabs
+                            connection.query(
+                              "SELECT * FROM song_tag WHERE song_id = ? AND tag_id = ?",
+                              [songId, toutTagId],
+                              (error, results, fields) => {
+                                if (error) {
+                                  return connection.rollback(() =>
+                                    reject(error)
+                                  );
+                                } else {
+                                  resolve();
+                                }
+
+                                if (results.length === 0) {
+                                  // Insérer le tag "tout" dans la table song_tag pour cette musique
+                                  connection.query(
+                                    "INSERT INTO song_tag SET ?",
+                                    { song_id: songId, tag_id: toutTagId },
+                                    (error, results, fields) => {
+                                      if (error) {
+                                        return connection.rollback(() =>
+                                          reject(error)
+                                        );
+                                      } else {
+                                        resolve();
+                                      }
+                                    }
+                                  );
+                                }
+                              }
+                            );
+                            console.log("no name", artistIds);
+                            for (let a = 0; a < artistIds.length; a++) {
+                              connection.query(
+                                "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
+                                [artistIds[a], toutTagId],
+                                (error, results, fields) => {
+                                  if (error) {
+                                    return connection.rollback(() =>
+                                      reject(error)
+                                    );
+                                  } else {
+                                    resolve();
+                                  }
+                                  if (results.length === 0) {
+                                    connection.query(
+                                      "INSERT INTO artist_tag SET ?",
+                                      {
+                                        artist_id: artistIds[a],
+                                        tag_id: toutTagId,
+                                      },
+                                      (error, results, fields) => {
+                                        if (error) {
+                                          return connection.rollback(() =>
+                                            reject(error)
+                                          );
+                                        } else {
+                                          resolve();
+                                        }
+                                      }
+                                    );
+                                  }
+                                }
+                              );
+                            }
+                          });
                         }
                       }
                     );
@@ -884,6 +1105,39 @@ app.put("/songs/:id", authenticateUser, (req, res, next) => {
                                   }
                                 }
                               );
+                              for (let a = 0; a < artistIds.length; a++) {
+                                connection.query(
+                                  "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
+                                  [artistIds[a], tagId],
+                                  (error, results, fields) => {
+                                    if (error) {
+                                      return connection.rollback(() =>
+                                        reject(error)
+                                      );
+                                    } else {
+                                      resolve();
+                                    }
+                                    if (results.length === 0) {
+                                      connection.query(
+                                        "INSERT INTO artist_tag SET ?",
+                                        {
+                                          artist_id: artistIds[a],
+                                          tag_id: tagId,
+                                        },
+                                        (error, results, fields) => {
+                                          if (error) {
+                                            return connection.rollback(() =>
+                                              reject(error)
+                                            );
+                                          } else {
+                                            resolve();
+                                          }
+                                        }
+                                      );
+                                    }
+                                  }
+                                );
+                              }
                             }
                           }
                         );
@@ -1417,9 +1671,6 @@ app.post("/login", (req, res) => {
         bcrypt.compare(password, user.password, (err, result) => {
           if (err) res.status(500).send("Erreur serveur");
           if (!result && !user.is_blocked) {
-            res
-              .status(401)
-              .json({ message: "L'email ou le mot de passe est incorrect." });
             // Incrémenter le compteur de tentatives de connexion infructueuses
             connection.query(
               "UPDATE users SET failed_login_attempts = failed_login_attempts + 1 WHERE id = ?",
@@ -1427,22 +1678,68 @@ app.post("/login", (req, res) => {
               (error, results, fields) => {
                 if (error) res.status(500).send("Erreur serveur");
 
-                // Si le nombre de tentatives de connexion infructueuses dépasse le seuil, bloquer le compte
+                // Si le nombre de tentatives de connexion infructueuses dépasse le seuil, bloquer le compte temporairement
                 if (user.failed_login_attempts >= MAX_FAILED_LOGIN_ATTEMPTS) {
+                  const blockedUntil = new Date(
+                    Date.now() + BLOCKED_DURATION_SECONDS * 1000
+                  );
+                  blockedUntil.setHours(
+                    blockedUntil.getHours() -
+                      new Date().getTimezoneOffset() / 60
+                  );
+                  const blockedUntilString = blockedUntil
+                    .toISOString()
+                    .slice(0, 19)
+                    .replace("T", " ");
                   connection.query(
-                    "UPDATE users SET is_blocked = true WHERE id = ?",
-                    user.id,
+                    "UPDATE users SET is_blocked = true, blocked_until = ? WHERE id = ?",
+                    [blockedUntilString, user.id],
                     (error, results, fields) => {
                       if (error) res.status(500).send("Erreur serveur");
                     }
                   );
+
+                  res.status(401).json({
+                    message: `Trop de tentatives de connexion infructueuses. Ce compte est bloqué temporairement pendant 30 secondes.`,
+                    blockedUntil: blockedUntil,
+                  });
+                  return;
                 }
+
+                res.status(401).json({
+                  message: "L'email ou le mot de passe est incorrect.",
+                });
               }
             );
             return;
           }
           if (user.is_blocked) {
-            res.status(403).json({ message: "Ce compte est bloqué." });
+            // Vérifier si le compte est bloqué temporairement
+            console.log(new Date(user.blocked_until), new Date());
+            if (new Date(user.blocked_until) > new Date()) {
+              const timeLeft = Math.floor(
+                (new Date(user.blocked_until) - new Date()) / 1000
+              );
+              res.status(401).json({
+                message:
+                  "Le compte est bloqué temporairement pour " +
+                  timeLeft +
+                  " secondes.",
+                blockedUntil: timeLeft,
+              });
+            } else {
+              // Débloquer le compte si le temps de blocage est écoulé
+              connection.query(
+                "UPDATE users SET is_blocked = false WHERE id = ?",
+                user.id,
+                (error, results, fields) => {
+                  if (error) res.status(500).send("Erreur serveur");
+                }
+              );
+              res
+                .status(401)
+                .json({ message: "L'email ou le mot de passe est incorrect." });
+            }
             return;
           } else if (
             user.suspended_until &&
@@ -1507,6 +1804,7 @@ app.post("/login", (req, res) => {
     }
   );
 });
+
 app.post("/refresh-token", (req, res) => {
   const { refreshToken } = req.body;
   // console.log("call refresh  token api", refreshToken);
@@ -1831,9 +2129,7 @@ app.get("/songs", (req, res) => {
   }**/
   if (search) {
     if (req.query.lyrics == 1) {
-      whereClauses.push(
-        `(lyrics.lyrics LIKE ?)`
-      );
+      whereClauses.push(`(lyrics.lyrics LIKE ?)`);
       params.push(`%${search}%`);
     } else {
       whereClauses.push(`(songs.title LIKE ? OR artists.name LIKE ?)`);
