@@ -321,6 +321,7 @@ app.get("/artists", (req, res) => {
     const dateFilter = req.query.dateFilter
       ? parseInt(req.query.dateFilter)
       : 4;
+
     let data = [];
     let total = 0;
     let totalPages = 0;
@@ -390,6 +391,8 @@ app.get("/artists", (req, res) => {
         query += ` ORDER BY  artists.created_at ${direction}`;
       } else if (sortType == 2) {
         query += ` ORDER BY  artists.name ${direction}`;
+      } else if (sortType == 3) {
+        query += ` ORDER BY  total_play_count ${direction}`;
       } else {
         query += ` ORDER BY  artists.created_at desc`;
       }
@@ -1388,16 +1391,16 @@ app.post("/register", (req, res) => {
         // L'utilisateur existe déjà, retourner une erreur
         res
           .status(409)
-          .json({ message: "User with this email already exists" });
+          .json({ message: "User with this email already exists",code: 409 });
       } else if (password !== confirmPassword) {
         // Les mots de passe ne correspondent pas, retourner une erreur
-        res.status(400).json({ message: "Passwords don't match" });
+        res.status(400).json({ message: "Passwords don't match" , code :400 });
       } else {
         // L'utilisateur n'existe pas encore, hash le mot de passe
         bcrypt.hash(password, 10, (err, hash) => {
           if (err) {
             console.error(err);
-            res.status(500).json({ message: "Server error" });
+            res.status(500).json({ message: "Server error" , code :500 });
           } else {
             // Ajouter l'utilisateur à la base de données
             const expirationDate = new Date(); // Récupérer la date actuelle
@@ -1418,7 +1421,7 @@ app.post("/register", (req, res) => {
               (error, results, fields) => {
                 if (error) {
                   console.error(error);
-                  res.status(500).json({ message: "Server error" });
+                  res.status(500).json({ message: "Server error" , code :500});
                 } else {
                   const mailOptions = {
                     to: email,
@@ -1428,10 +1431,11 @@ app.post("/register", (req, res) => {
                   transporter.sendMail(mailOptions, (error, info) => {
                     if (error) {
                       console.error(error);
-                      res.status(500).json({ message: "Server error" });
+                      res.status(500).json({ message: "Server error", code :500 });
                     } else {
                       res.status(200).json({
                         message: `Un email de vérification a été envoyé à l'adresse ${email}. Veuillez cliquer sur le lien dans l'email pour vérifier votre compte.`,
+                        code :200
                       });
                     }
                   });
@@ -2346,7 +2350,6 @@ app.get("/users/songs", authenticateUser, (req, res) => {
     pageSize = 10,
     search,
     artistId,
-    sort = "created_at",
     tags,
     direction = "desc",
     sortType = 1,
@@ -2376,13 +2379,10 @@ app.get("/users/songs", authenticateUser, (req, res) => {
   }**/
   whereClauses.push(`songs.user_id = ?`);
   params.push(req.user.id);
-
   if (search) {
     if (req.query.lyrics == 1) {
-      whereClauses.push(
-        `(songs.title LIKE ? OR artists.name LIKE ? OR lyrics.lyrics LIKE ?)`
-      );
-      params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+      whereClauses.push(`(lyrics.lyrics LIKE ?)`);
+      params.push(`%${search}%`);
     } else {
       whereClauses.push(`(songs.title LIKE ? OR artists.name LIKE ?)`);
       params.push(`%${search}%`, `%${search}%`);
@@ -2411,7 +2411,7 @@ app.get("/users/songs", authenticateUser, (req, res) => {
   }
   if (tags) {
     let tagList = tags.split(",");
-    if (tagList.includes("tous")) {
+    if (tagList.includes("Tous") || tagList.includes("tous")) {
       tagList = ["tout"];
     }
     const tagPlaceholders = tagList.map(() => "?").join(", ");
@@ -2506,6 +2506,73 @@ app.get("/users/songs", authenticateUser, (req, res) => {
                       }
                     }
                   );
+
+                  connection.query(
+                    `SELECT artists.id AS artist_id, artists.name AS artist_name FROM song_artist JOIN artists ON song_artist.artist_id = artists.id WHERE song_artist.song_id = ?`,
+                    [song.id],
+                    function (err, artistsResult) {
+                      if (err) {
+                        reject(err);
+                      } else {
+                        const artistNames = artistsResult
+                          .map((artist) => artist.artist_name)
+                          .join(", ");
+                        song.artists = artistNames;
+
+                        connection.query(
+                          `SELECT tags.id AS tag_id, tags.name AS tag_name FROM song_tag JOIN tags ON song_tag.tag_id = tags.id WHERE song_tag.song_id = ?`,
+                          [song.id],
+                          function (err, tagsResult) {
+                            if (err) {
+                              reject(err);
+                            } else {
+                              const tagNames = tagsResult
+                                .map((tag) => tag.tag_name)
+                                .join(", ");
+                              song.tags = tagNames;
+                              resolve();
+                            }
+                          }
+                        );
+                      }
+                    }
+                  );
+                  connection.query(
+                    `SELECT artists.*, 
+                    IFNULL(total_play_count, 0) AS total_play_count, 
+                    COUNT(DISTINCT songs.id) AS song_count, 
+                    GROUP_CONCAT(DISTINCT CONCAT(tags.id, ':', tags.name)) AS tags
+                    FROM artists 
+                    LEFT JOIN artist_tag ON artists.id = artist_tag.artist_id
+                    LEFT JOIN tags ON artist_tag.tag_id = tags.id 
+                    LEFT JOIN (
+                      SELECT artist_id, SUM(songs.popularite) AS total_play_count
+                      FROM song_artist
+                      LEFT JOIN songs ON song_artist.song_id = songs.id
+                      GROUP BY artist_id
+                    ) play_counts ON artists.id = play_counts.artist_id
+                    LEFT JOIN song_artist ON artists.id = song_artist.artist_id
+                    LEFT JOIN songs ON song_artist.song_id = songs.id
+                    WHERE artists.id = ? GROUP BY artists.id`,
+                    [artistId],
+                    function (err, artistsResult) {
+                      if (err) {
+                        reject(err);
+                      } else {
+                        if (artistsResult.length > 0) {
+                          song.info = {
+                            name: artistsResult[0]?.name,
+                            img: "",
+                            desc: artistsResult[0]?.bio,
+                            author: "",
+                            play_count: artistsResult[0]?.total_play_count * 1,
+                            time: artistsResult[0]?.created_at,
+                            total: artistsResult[0]?.song_count,
+                          };
+                        }
+                      }
+                    }
+                  );
                 });
               })
             )
@@ -2524,7 +2591,24 @@ app.get("/users/songs", authenticateUser, (req, res) => {
     }
   );
 });
+app.get("/exists/songs", (req, res) => {
+  const songmid = req.query.songmid;
+  connection.query(
+    "SELECT * FROM songs WHERE songmid = ?",
+    [songmid],
+    function (err, rows, fields) {
+      if (err) {
+        return res.status(500).send("Error on check exist songs");
+      }
 
+      if (rows.length === 0) {
+        return res.status(404).json({ exists: false });
+      }
+
+      res.status(200).json({ exists: true });
+    }
+  );
+});
 app.get("/songs/:id/lyrics", function (req, res) {
   const songId = req.params.id;
   connection.query(
@@ -3315,8 +3399,8 @@ app.get("/users", function (req, res) {
 app.get("/youtube/search", async (req, res) => {
   try {
     let search = await ytsr(string_to_slug(req.query.q), {
-      safeSearch: true,
-      limit: 5,
+     // safeSearch: true,
+      limit: 20,
     }).then((result) => {
       let videos = [];
       if (result.items.length > 0) {
@@ -3326,6 +3410,10 @@ app.get("/youtube/search", async (req, res) => {
             original_title: video.name,
             img: video.thumbnail,
             duration: video.duration,
+            createdAt: video.uploadedAt,
+            author: video.author.name,
+            authorImg: video.author.bestAvatar.url,
+            views: video.views
           });
         });
       }
