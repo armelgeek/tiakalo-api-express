@@ -5,8 +5,11 @@ const bcrypt = require("bcrypt");
 const ytdl = require("ytdl-core");
 const ytsr = require("@distube/ytsr");
 const jwt = require("jsonwebtoken");
+const fs = require('fs');
+const path = require('path');
 const app = express();
 const http = require("http");
+const Ymp3 = require('./libs/streams/index');
 const server = http.createServer(app);
 const io = require("socket.io")(server, {
   cors: {
@@ -39,6 +42,7 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 // Configuration de l'upload de fichier avec Multer
 app.use("/uploads", express.static("uploads"));
+app.use("/audios", express.static("audios"));
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, "./uploads/");
@@ -1391,16 +1395,16 @@ app.post("/register", (req, res) => {
         // L'utilisateur existe déjà, retourner une erreur
         res
           .status(409)
-          .json({ message: "User with this email already exists",code: 409 });
+          .json({ message: "User with this email already exists", code: 409 });
       } else if (password !== confirmPassword) {
         // Les mots de passe ne correspondent pas, retourner une erreur
-        res.status(400).json({ message: "Passwords don't match" , code :400 });
+        res.status(400).json({ message: "Passwords don't match", code: 400 });
       } else {
         // L'utilisateur n'existe pas encore, hash le mot de passe
         bcrypt.hash(password, 10, (err, hash) => {
           if (err) {
             console.error(err);
-            res.status(500).json({ message: "Server error" , code :500 });
+            res.status(500).json({ message: "Server error", code: 500 });
           } else {
             // Ajouter l'utilisateur à la base de données
             const expirationDate = new Date(); // Récupérer la date actuelle
@@ -1421,7 +1425,7 @@ app.post("/register", (req, res) => {
               (error, results, fields) => {
                 if (error) {
                   console.error(error);
-                  res.status(500).json({ message: "Server error" , code :500});
+                  res.status(500).json({ message: "Server error", code: 500 });
                 } else {
                   const mailOptions = {
                     to: email,
@@ -1431,11 +1435,13 @@ app.post("/register", (req, res) => {
                   transporter.sendMail(mailOptions, (error, info) => {
                     if (error) {
                       console.error(error);
-                      res.status(500).json({ message: "Server error", code :500 });
+                      res
+                        .status(500)
+                        .json({ message: "Server error", code: 500 });
                     } else {
                       res.status(200).json({
                         message: `Un email de vérification a été envoyé à l'adresse ${email}. Veuillez cliquer sur le lien dans l'email pour vérifier votre compte.`,
-                        code :200
+                        code: 200,
                       });
                     }
                   });
@@ -1689,7 +1695,7 @@ app.post("/login", (req, res) => {
                   );
                   blockedUntil.setHours(
                     blockedUntil.getHours() -
-                      new Date().getTimezoneOffset() / 60
+                    new Date().getTimezoneOffset() / 60
                   );
                   const blockedUntilString = blockedUntil
                     .toISOString()
@@ -1813,9 +1819,9 @@ app.post("/refresh-token", (req, res) => {
   const { refreshToken } = req.body;
   // console.log("call refresh  token api", refreshToken);
   // Vérifier si le refresh token est valide
+  console.log(req.body);
   jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, (err, user) => {
     if (err) {
-      console.log(err);
       return res.sendStatus(403);
     }
 
@@ -1825,8 +1831,7 @@ app.post("/refresh-token", (req, res) => {
       [user.id, refreshToken],
       (error, results, fields) => {
         if (error) throw error;
-
-        if (results.length === 0) {
+        if (!results) {
           return res.sendStatus(403);
         } else {
           // Générer un nouveau token JWT valide avec les informations d'identification de l'utilisateur
@@ -1838,7 +1843,7 @@ app.post("/refresh-token", (req, res) => {
               photo: user.photo,
             },
             process.env.JWT_SECRET,
-            { expiresIn: "15s" }
+            { expiresIn: "1d" }
           );
           res.status(200).json({ token });
         }
@@ -3399,7 +3404,7 @@ app.get("/users", function (req, res) {
 app.get("/youtube/search", async (req, res) => {
   try {
     let search = await ytsr(string_to_slug(req.query.q), {
-     // safeSearch: true,
+      // safeSearch: true,
       limit: 20,
     }).then((result) => {
       let videos = [];
@@ -3413,7 +3418,7 @@ app.get("/youtube/search", async (req, res) => {
             createdAt: video.uploadedAt,
             author: video.author.name,
             authorImg: video.author.bestAvatar.url,
-            views: video.views
+            views: video.views,
           });
         });
       }
@@ -3427,14 +3432,12 @@ app.get("/youtube/search", async (req, res) => {
   }
 });
 
-app.get("/youtube/stream/", async (req, res, next) => {
+app.get('/youtubex/streams/', async (req, res, next) => {
   let data;
   let filterURL;
 
   try {
-    data = await ytdl.getInfo(
-      "https://www.youtube.com/watch?v=" + req.query.videoId
-    );
+    data = await ytdl.getInfo('https://www.youtube.com/watch?v=' + req.query.videoId);
   } catch (err) {
     next(err);
     return;
@@ -3442,20 +3445,36 @@ app.get("/youtube/stream/", async (req, res, next) => {
 
   try {
     filterURL = ytdl.chooseFormat(data.formats, {
-      filter: "audioonly",
-      quality: "highest",
-    }).url;
+      filter: 'audioonly',
+      quality: 'highest',
+    });
+    const base64Data = filterURL.toString('base64');
+    const buffer = Buffer.from(base64Data, 'base64');
+    const arrayBuffer = buffer.buffer;
+    res.json(Buffer.from(arrayBuffer));
   } catch (err) {
     next(err);
     return;
   }
 
-  res.json({
-    url: filterURL,
-  });
 });
 
-app.get("/youtube/stream/v2/", async (req, res, next) => {
+
+app.get('/youtube/streaming/v3', async (req, res, next) => {
+  try {
+    var ytUrl = 'https://www.youtube.com/watch?v=' + req.query.videoId;
+    const info = await ytdl.getInfo(ytUrl);
+    const audioFormat = ytdl.chooseFormat(info.formats, { filter: 'audioonly', quality: 'highest' });
+    const audioBuffer = await ytdl.downloadFromInfo(info, audioFormat.url);
+
+    res.json({ audioBuffer });
+  } catch (err) {
+    console.error(err);
+  }
+});
+
+
+app.get("/youtube/streaming/v2/", async (req, res, next) => {
   let data;
   try {
     data = await crawlYoutubeToMp3(
@@ -3817,6 +3836,113 @@ app.get("/user/list", (req, res) => {
       .send("Une erreur est survenue lors de la récupération des users.");
   }
 });
+app.get('/my/notifications', authenticateUser, (req, res) => {
+  const userId = req.user.id;
+  const limit = req.query.pageSize || 20; // Nombre de résultats par page, 10 par défaut
+  const page = req.query.page || 1; // Numéro de la page, 1 par défaut
+  const offset = (page - 1) * limit; // Calcul de l'offset en fonction du numéro de la page
+
+  const query = `
+    SELECT songs.title as songTitle, songs.id as songId, notifs.*
+    FROM notifs, songs
+    WHERE JSON_CONTAINS(notifs.userIds, CAST(? AS JSON), '$')
+      AND notifs.songId = songs.id
+    ORDER BY notifs.created_at DESC
+    LIMIT ? OFFSET ?
+  `;
+
+  connection.query(query, [userId, limit, offset], (err, results) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ error: 'Failed to fetch notifications' });
+    }
+
+    const artistPromises = results.map((el) => {
+      return new Promise((resolve, reject) => {
+        connection.query(
+          `SELECT artists.id AS artist_id, artists.name AS artist_name FROM song_artist JOIN artists ON song_artist.artist_id = artists.id WHERE song_artist.song_id = ?`,
+          [el.songId],
+          function (err, artistsResult) {
+            if (err) {
+              reject(err);
+            } else {
+              const artistNames = artistsResult
+                .map((artist) => artist.artist_name)
+                .join(", ");
+
+              el["song"] = `${artistNames} - ${el.songTitle}`;
+              resolve();
+            }
+          }
+        );
+      });
+    });
+
+    Promise.all(artistPromises)
+      .then(() => {
+        res.json({
+          page,
+          limit,
+          data: results
+        });
+      })
+      .catch((err) => {
+        console.error(err);
+      });
+  });
+});
+
+app.get('/count/notifications', authenticateUser, (req, res) => {
+  const userId = req.user.id;
+  const query = `
+    SELECT notifs.*
+    FROM notifs
+    WHERE notifs.seen = 0
+  `;
+
+  connection.query(query, [userId], (err, results) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ error: 'Failed to fetch notifications' });
+    }
+    res.json(results);
+  });
+});
+
+function isMusicDownloaded(videoId) {
+  const filePath = path.join(__dirname, 'audios', videoId + '.mp3');
+  return fs.existsSync(filePath);
+}
+// Endpoint pour le streaming et le téléchargement de musique
+app.get('/youtube/stream', (req, res) => {
+  const videoId = req.query.videoId;
+
+  if (isMusicDownloaded(videoId)) {
+    // Si la musique est déjà téléchargée, renvoyer l'URL existante
+    res.json({
+      url: req.protocol + "://" + req.get("host") + "/audios/" + videoId + '.mp3'
+    });
+  } else {
+    // Si la musique n'est pas encore téléchargée, procéder au téléchargement
+    const y = new Ymp3();
+    y.Download('https://www.youtube.com/watch?v=' + videoId)
+      .then(videoInfo => {
+
+      })
+      .catch(e => res.json({
+        error: "Une erreur s'est produite lors du téléchargement"
+      }));
+    y.on('finish', function (fileName) {
+      const downloadedFilePath = req.protocol + "://" + req.get("host") + "/audios/" + videoId + '.mp3';
+      res.json({
+        url: downloadedFilePath
+      });
+    })
+
+  }
+});
+
+
 // Lancement du serveur
 server.listen(8100, () => {
   console.log("Le serveur écoute sur le port 8100");
