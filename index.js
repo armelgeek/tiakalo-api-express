@@ -7,6 +7,7 @@ const ytsr = require("@distube/ytsr");
 const jwt = require("jsonwebtoken");
 const fs = require('fs');
 const path = require('path');
+const request = require('request');
 const app = express();
 const http = require("http");
 const Ymp3 = require('./libs/streams/index');
@@ -23,6 +24,7 @@ const multer = require("multer");
 require("dotenv").config();
 const crypto = require("crypto");
 const puppeteer = require("puppeteer");
+const { randomUUID } = require("crypto");
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 const BLOCKED_DURATION_SECONDS = 30;
 io.on("connection", (socket) => {
@@ -103,29 +105,17 @@ function string_to_slug(str) {
   return str;
 }
 
-// Fonction qui attend que l'élément avec le sélecteur donné existe
-function waitForElement(selector, $) {
-  return new Promise((resolve) => {
-    const intervalId = setInterval(() => {
-      const element = $(selector);
-      if (element.length > 0) {
-        clearInterval(intervalId);
-        resolve();
-      }
-    }, 100);
-  });
-}
+const permit = (...permittedRoles) => {
+  // return a middleware
+  return (request, response, next) => {
+    const { user } = request
 
-// Vérifier si l'utilisateur a un rôle spécifique
-function hasRole(req, roleName) {
-  const user = req.user;
-  return user && user.role === roleName;
-}
-
-// Vérifier si l'utilisateur a une autorisation spécifique
-function hasPermission(req, permissionName) {
-  const user = req.user;
-  return user && user.permissions && user.permissions.includes(permissionName);
+    if (user && permittedRoles.includes(user.role)) {
+      next(); // role is allowed, so continue on the next middleware
+    } else {
+      response.status(403).json({ message: "Forbidden" }); // user is forbidden
+    }
+  }
 }
 // Middleware pour vérifier si l'utilisateur est suspendu
 const checkIfSuspended = (req, res, next) => {
@@ -447,10 +437,14 @@ app.post("/songs", authenticateUser, (req, res) => {
     songmid: req.body.songmid,
     youtube: req.body.youtube,
     duration: req.body.duration,
+    styles: req.body.styles,
+    background: req.body.background,
+    bgtype: req.body.bgtype,
     user_id: userId,
     status: "",
   };
   const lyrics = req.body.lyrics;
+  const remaining = req.body.remaining;
   const artistNames = req.body.artist_names;
   const tagNames = req.body.tag_names;
   let artistIds = [];
@@ -471,6 +465,7 @@ app.post("/songs", authenticateUser, (req, res) => {
         const songLyric = {
           song_id: songId,
           lyrics: lyrics,
+          remaining: remaining,
         };
 
         connection.query(
@@ -578,7 +573,6 @@ app.post("/songs", authenticateUser, (req, res) => {
                       }
                     );
                   } else {
-                    // si l'artiste existe, ajouter le lien avec le morceau
                     const artistId = results[0].id;
                     artistIds.push(artistId);
                     const songArtist = {
@@ -872,12 +866,16 @@ app.put("/songs/:id", authenticateUser, (req, res, next) => {
     songmid: req.body.songmid,
     youtube: req.body.youtube,
     duration: req.body.duration,
+    styles: req.body.styles,
+    background: req.body.background,
+    bgtype: req.body.bgtype,
     user_id: userId,
     status: "",
   };
   const lyrics = req.body.lyrics;
-  const artistNames = req.body.artist_names; // tableau des noms d'artistes collaborateurs
-  const tagNames = req.body.tag_names; // tableau des noms de tags
+  const remaining = req.body.remaining;
+  const artistNames = req.body.artist_names;
+  const tagNames = req.body.tag_names;
   let artistIds = [];
   connection.beginTransaction((err) => {
     if (err) return next(err);
@@ -890,7 +888,7 @@ app.put("/songs/:id", authenticateUser, (req, res, next) => {
 
         connection.query(
           "UPDATE lyrics SET ? WHERE song_id = ?",
-          [{ lyrics }, songId],
+          [{ lyrics, remaining }, songId],
           (error, results, fields) => {
             if (error) return connection.rollback(() => next(error));
 
@@ -1223,6 +1221,8 @@ app.get("/songs/:id", (req, res) => {
                 const response = {
                   ...song,
                   lyrics: lrc.lyrics || null,
+                  remaining: lrc.remaining || null,
+
                   artist_names:
                     artists.length == 0 ? [] : artists.map((ar) => ar.name),
                   selectedArtists: artists.map((ar) => ({
@@ -1242,13 +1242,69 @@ app.get("/songs/:id", (req, res) => {
     );
   });
 });
+app.get("/get/after/:id", (req, res) => {
+  const songId = req.params.id;
+  const tagName = req.query.tagName;
 
-// Endpoint pour récupérer le profil de l'utilisateur courant
+  if (tagName) {
+    connection.query(
+      "SELECT id FROM tags WHERE name = ?",
+      tagName,
+      (err, tagResult) => {
+        if (err) {
+          return res.status(500).send(err.message);
+        }
+        if (tagResult && tagResult.length > 0) {
+          const tagId = tagResult[0].id;
+          connection.query(
+            `SELECT COUNT(*) as nbafter FROM songs 
+             JOIN song_tag ON songs.id = song_tag.song_id 
+             WHERE songs.id > ? AND song_tag.tag_id = ?`,
+            [songId, tagId],
+            (err, songs) => {
+              if (err) {
+                return res.status(500).send(err.message);
+              }
+              if (songs[0]) {
+                res.send(songs[0]);
+              } else {
+                res.send({
+                  nbafter: 0,
+                });
+              }
+            }
+          );
+        } else {
+          res.send({
+            nbafter: 0,
+          });
+        }
+      }
+    );
+  } else {
+    connection.query(
+      "SELECT COUNT(*) as nbafter FROM songs WHERE id > ?",
+      songId,
+      (err, songs) => {
+        if (err) {
+          return res.status(500).send(err.message);
+        }
+        if (songs[0]) {
+          res.send(songs[0]);
+        } else {
+          res.send({
+            nbafter: 0,
+          });
+        }
+      }
+    );
+  }
+});
 app.get("/me", authenticateUser, checkIfSuspended, (req, res) => {
   const userId = req.user.id;
   // console.log(userId);
   connection.execute(
-    "SELECT id,name as username,email,photo FROM users WHERE id = ?",
+    "SELECT id,name as username,email,photo,created_at FROM users WHERE id = ?",
     [userId],
     (error, results, fields) => {
       if (error) {
@@ -1264,43 +1320,288 @@ app.get("/me", authenticateUser, checkIfSuspended, (req, res) => {
 
 app.put("/me", authenticateUser, (req, res) => {
   const userId = req.user.id;
-  //console.log('userId', userId);
   const { name, email } = req.body;
-
-  // Vérifier que le nom et l'email sont fournis
-  if (!name || !email) {
-    return res.status(400).json({ error: "Le nom et l'email sont requis." });
-  }
-
-  // Mettre à jour les informations de l'utilisateur dans la base de données
-  connection.execute(
-    "UPDATE users SET name = ?, email = ? WHERE id = ?",
-    [name, email, userId],
+  connection.query(
+    "SELECT * FROM users WHERE id = ?",
+    [userId],
     (error, results, fields) => {
-      if (error) {
-        console.error(error);
-        res.status(500).json({
-          error:
-            "Une erreur est survenue lors de la mise à jour des informations de compte.",
-        });
-      } else {
-        // Générer un token JWT valide avec les informations d'identification de l'utilisateur
-        const accessToken = jwt.sign(
-          { id: userId, email: email, username: name, photo: req.user.photo },
-          process.env.JWT_SECRET,
-          { expiresIn: "15m" }
-        );
-        res.status(200).json({
-          token: accessToken,
-          message:
-            "Les informations de compte ont été mises à jour avec succès.",
-        });
+      if (results.length > 0) {
+        let currentEmail = results[0].email;
+        let currentName = results[0].name;
+        if ((name && name !== currentName) || (email && email !== currentEmail)) {
+          const confirmationToken = randomUUID();
+          const emailConfirmedExpiration = Date.now() + 10 * 60 * 1000;
+          const confirmationLink = `http://localhost:5173/confirmation/${confirmationToken}`;
+          let updateFields = [];
+          let updateParams = [];
+          let updateQuery = "UPDATE users SET";
+          if (name && name !== currentName) {
+            updateFields.push(`name = ?,slug = ?`);
+            updateParams.push(name, string_to_slug(name));
+          }
+          if (email && email !== currentEmail) {
+            updateFields.push(`email_confirmed = 0,email = ?, email_confirmed_secret = ?, email_confirmed_expiration = ?,previous_email = ?`);
+            updateParams.push(email, confirmationToken, emailConfirmedExpiration, currentEmail);
+          }
+          updateQuery += ` ${updateFields.join(',')} WHERE id = ?`;
+          updateParams.push(userId);
+          connection.execute(
+            updateQuery,
+            updateParams,
+            async (error, results, fields) => {
+
+              if (email && email !== currentEmail) {
+
+                const currentEmailOptions = {
+                  to: currentEmail,
+                  subject: 'Change of email address',
+                  text: `Your email address has been changed. contact us if you have not yet changed your email address and we will send you a confirmation email`,
+                };
+                await transporter.sendMail(currentEmailOptions);
+
+                const newEmailOptions = {
+                  to: email,
+                  subject: 'Confirmation of email address change',
+                  text: `Click the following link to confirm your new email: ${confirmationLink}`,
+                };
+                await transporter.sendMail(newEmailOptions);
+
+              }
+
+
+            }
+          );
+
+          if ((name && name !== currentName) && (email && email !== currentEmail)) {
+            res.status(200).send(
+              {
+                token: confirmationToken,
+                name,
+                email,
+                message:
+                  "A confirmation email has been sent to your old and new email addresses.",
+              }
+            );
+          } else {
+            if (email && email !== currentEmail) {
+              res.status(200).send(
+                {
+                  token: confirmationToken,
+                  name,
+                  email,
+                  message:
+                    "A confirmation email has been sent to your old and new email addresses.",
+                }
+              );
+            }
+            if (name && name !== currentName) {
+              res.status(200).send(
+                {
+                  name,
+                  email,
+                  message:
+                    "Username has been changed successfully",
+                }
+              );
+            }
+          }
+        } else {
+          res.status(200).json({ message: "Aucun changement détecté." });
+        }
       }
     }
   );
 });
 
-// Endpoint pour suspendre un utilisateur pour une certaine durée
+
+/**app.get('/confirmation/:token', async (req, res) => {
+  const token = req.params.token;
+  try {
+    jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+      if (err) {
+        return res.sendStatus(403);
+      }
+      connection.execute(
+        "UPDATE users SET email_confirmed = 1 WHERE id = ?",
+        [user.id],
+        async (error, results, fields) => {
+          res.status(200).send('Email address confirmed successfully.');
+        })
+    })
+  } catch (error) {
+    console.error(error);
+    res.status(400).send('The confirmation link is invalid or has expired.');
+  }
+});**/
+
+
+
+// Add route for email confirmation
+app.put('/email/confirmation', async (req, res) => {
+  const confirmationId = req.body.confirmationId;
+
+  try {
+
+    connection.execute(
+      "SELECT * FROM users WHERE email_confirmed_secret = ?",
+      [confirmationId],
+      async (error, results, fields) => {
+        if (results.length > 0) {
+          const userId = results[0].id;
+          const emailConfirmedExpiration = results[0].email_confirmed_expiration;
+          const isEmailConfirmed = results[0].email_confirmed;
+          const previousEmail = results[0].previous_email;
+          if (Date.now() <= emailConfirmedExpiration) {
+            connection.execute(
+              "UPDATE users SET email_confirmed = 1,email_confirmed_secret=NULL, email_confirmed_expiration=NULL, previous_email = NULL WHERE id = ?",
+              [userId],
+              async (error, results, fields) => {
+                res.status(200).send({
+                  message: 'Email address confirmed successfully.'
+                });
+              })
+          } else {
+
+            if (!isEmailConfirmed) {
+              console.log('previous_email', previousEmail);
+              connection.execute(
+                "UPDATE users SET email = ?, email_confirmed_secret = NULL, email_confirmed_expiration = NULL, previous_email = NULL WHERE id = ?",
+                [previousEmail, userId],
+                async (error, results, fields) => {
+                  res.status(400).send({
+                    message: 'Email confirmation link has expired. Please request a new one.'
+                  });
+                })
+            } else {
+              res.status(400).send({
+                message: 'Email address is already confirmed.'
+              });
+            }
+          }
+        } else {
+          res.status(404).send({
+            message: 'Invalid confirmation ID.'
+          });
+        }
+      })
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({
+      message: 'Error processing the request.'
+    });
+  }
+});
+
+app.put('/change-password', authenticateUser, async (req, res) => {
+  const userId = req.user.id;
+  const { oldPassword, newPassword, confirmPassword } = req.body;
+  try {
+    connection.query(
+      "SELECT password FROM users WHERE id = ?",
+      [userId],
+      async (error, results, fields) => {
+        if (results.length > 0) {
+          const currentPasswordHash = results[0].password;
+          const passwordMatch = await bcrypt.compare(oldPassword, currentPasswordHash);
+          if (passwordMatch) {
+            if (newPassword === confirmPassword) {
+              const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+              connection.execute(
+                "UPDATE users SET password = ? WHERE id = ?",
+                [hashedNewPassword, userId],
+                async (error, results, fields) => {
+                  res.status(200).send({
+                    message: 'Password changed successfully.'
+                  });
+                })
+            } else {
+              res.status(400).send({
+                message: 'New password and confirmation do not match.'
+              });
+            }
+          } else {
+            res.status(401).send({
+              message: 'Incorrect old password.'
+            });
+          }
+        } else {
+          res.status(404).send({
+            message: 'User not found.'
+          });
+        }
+      })
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({
+      message: 'Error changing the password.'
+    });
+  }
+});
+
+app.delete('/delete-account', authenticateUser, async (req, res) => {
+  const userIdToDelete = req.user.id;
+  const transferToUserId = 1;
+  const { password } = req.body;
+
+  try {
+    connection.query(
+      "SELECT * FROM users WHERE id = ?",
+      [userIdToDelete],
+      async (error, userResults, fields) => {
+        if (userResults.length === 0) {
+          return res.status(404).send({
+            message: 'User not found.'
+          });
+        }
+
+        const currentPasswordHash = userResults[0].password;
+        const passwordMatch = await bcrypt.compare(password, currentPasswordHash);
+
+        if (!passwordMatch) {
+          return res.status(403).send({
+            message: 'Incorrect password.'
+          });
+        }
+
+        connection.execute(
+          "UPDATE songs SET user_id = ? WHERE user_id = ?",
+          [transferToUserId, userIdToDelete],
+          async (updateError, updateResults, updateFields) => {
+            if (updateError) {
+              console.error(updateError);
+              return res.status(500).send({
+                message: 'Error updating songs.'
+              });
+            }
+            connection.execute(
+              "DELETE FROM users WHERE id = ?",
+              [userIdToDelete],
+              async (deleteError, deleteResults, deleteFields) => {
+                if (deleteError) {
+                  console.error(deleteError);
+                  return res.status(500).send({
+                    message: 'Error deleting the account.'
+                  });
+                }
+                return res.status(200).send({
+                  message: 'Account deleted successfully.'
+                });
+              }
+            );
+          }
+        );
+      }
+    );
+  } catch (error) {
+    console.error(error);
+    return res.status(500).send({
+      message: 'Error deleting the account.'
+    });
+  }
+});
+
+
 app.post("/user/:id/suspend", (req, res) => {
   const userId = req.params.id;
   const { suspendedUntil } = req.body;
@@ -1412,9 +1713,10 @@ app.post("/register", (req, res) => {
             expirationDate.setMinutes(expirationDate.getMinutes() + 10); // Ajouter 10 minutes à la date actuelle
 
             connection.query(
-              "INSERT INTO users (name, email, photo, password, is_verified, verification_token,verification_token_expires_at) VALUES (?, ?, ?, ?, ?, ?,?)",
+              "INSERT INTO users (name, slug, email, photo, password, is_verified, verification_token,verification_token_expires_at) VALUES (?, ?,?, ?, ?, ?, ?,?)",
               [
                 username,
+                string_to_slug(username),
                 email,
                 photo,
                 hash,
@@ -1456,7 +1758,6 @@ app.post("/register", (req, res) => {
 });
 app.post("/verify", (req, res) => {
   const { code, password } = req.body;
-  console.log("code", code);
   // Vérifier si le code de vérification est correct
   connection.query(
     "SELECT * FROM users WHERE verification_token = ?  AND verification_token_expires_at > NOW()",
@@ -1522,7 +1823,7 @@ app.post("/verify", (req, res) => {
                     "UPDATE users SET failed_login_attempts = failed_login_attempts + 1 WHERE id = ?",
                     user.id,
                     (error, results, fields) => {
-                      console.log("error failed_login_attempts", error);
+                      //  console.log("error failed_login_attempts", error);
                       if (error) res.status(500).send("Erreur serveur");
 
                       // Si le nombre de tentatives de connexion infructueuses dépasse le seuil, bloquer le compte
@@ -1533,7 +1834,7 @@ app.post("/verify", (req, res) => {
                           "UPDATE users SET is_blocked = true WHERE id = ?",
                           user.id,
                           (error, results, fields) => {
-                            console.log("is_blocked", error);
+                            //console.log("is_blocked", error);
                             if (error) res.status(500).send("Erreur serveur");
                           }
                         );
@@ -1567,7 +1868,7 @@ app.post("/verify", (req, res) => {
                     "UPDATE users SET is_blocked = false WHERE id = ?",
                     user.id,
                     (error, results, fields) => {
-                      console.log("error is_blocked", error);
+                      //console.log("error is_blocked", error);
                       if (error) res.status(500).send("Erreur serveur");
                     }
                   );
@@ -1575,16 +1876,18 @@ app.post("/verify", (req, res) => {
                   const accessToken = jwt.sign(
                     {
                       id: user.id,
+                      slug: user.slug,
                       email: user.email,
                       username: user.name,
                       photo: user.photo,
                     },
                     process.env.JWT_SECRET,
-                    { expiresIn: "15m" }
+                    { expiresIn: "10s" }
                   );
                   const refreshToken = jwt.sign(
                     {
                       id: user.id,
+                      slug: user.slug,
                       email: user.email,
                       username: user.name,
                       photo: user.photo,
@@ -1662,7 +1965,7 @@ app.post("/regenerate/verify/code", (req, res) => {
 });
 app.post("/login", (req, res) => {
   const { email, password } = req.body;
-  console.log(req.body);
+  console.log('ici', req.body);
   // Vérifier si l'utilisateur existe dans la base de données
   connection.query(
     "SELECT * FROM users WHERE email = ?",
@@ -1712,6 +2015,7 @@ app.post("/login", (req, res) => {
                   res.status(401).json({
                     message: `Trop de tentatives de connexion infructueuses. Ce compte est bloqué temporairement pendant 30 secondes.`,
                     blockedUntil: blockedUntil,
+                    isBlocked: true,  
                   });
                   return;
                 }
@@ -1735,6 +2039,7 @@ app.post("/login", (req, res) => {
                   "Le compte est bloqué temporairement pour " +
                   timeLeft +
                   " secondes.",
+                isBlocked: user.is_blocked,
                 blockedUntil: timeLeft,
               });
             } else {
@@ -1779,16 +2084,18 @@ app.post("/login", (req, res) => {
             const accessToken = jwt.sign(
               {
                 id: user.id,
+                slug: user.slug,
                 email: user.email,
                 username: user.name,
                 photo: user.photo,
               },
               process.env.JWT_SECRET,
-              { expiresIn: "15m" }
+              { expiresIn: "10s" }
             );
             const refreshToken = jwt.sign(
               {
                 id: user.id,
+                slug: user.slug,
                 email: user.email,
                 username: user.name,
                 photo: user.photo,
@@ -1804,6 +2111,14 @@ app.post("/login", (req, res) => {
               }
             );
             res.status(200).json({
+              user: {
+                id: user.id,
+                slug: user.slug,
+                isBlocked: user.is_blocked,
+                email: user.email,
+                name: user.name,
+                photo: user.photo,
+              },
               accessToken,
               refreshToken,
               isVerified: user.is_verified,
@@ -1838,6 +2153,7 @@ app.post("/refresh-token", (req, res) => {
           const token = jwt.sign(
             {
               id: user.id,
+              slug: user.slug,
               email: user.email,
               username: user.username,
               photo: user.photo,
@@ -1864,7 +2180,7 @@ app.post("/password/reset", (req, res) => {
 
       if (results.length === 0) {
         // L'utilisateur n'existe pas
-        return res.status(404).json({ message: "L'utilisateur n'existe pas" });
+        return res.status(404).json({ code: 404, message: "L'utilisateur n'existe pas" });
       }
 
       // Générer un nouveau code de réinitialisation
@@ -1884,14 +2200,15 @@ app.post("/password/reset", (req, res) => {
           const mailOptions = {
             to: email,
             subject: "Réinitialisation de mot de passe",
-            text: `Votre code de réinitialisation de mot de passe est : ${code}`,
+            text: `Votre code de réinitialisation de mot de passe est : ${code}, expire dans 10 minutes`,
           };
           transporter.sendMail(mailOptions, (error, info) => {
             if (error) throw error;
             //console.log('Code de réinitialisation envoyé :', code);
             res.status(200).json({
+              code: 200,
               message:
-                "Un code de réinitialisation a été envoyé à votre adresse e-mail",
+                "Un code de réinitialisation a été envoyé à votre adresse e-mail, expire dans 10 minutes",
             });
           });
         }
@@ -2063,7 +2380,7 @@ app.put("/users/:id", authenticateUser, async (req, res) => {
 app.put(
   "/profilePicture",
   authenticateUser,
-  upload.single("photo"),
+  upload.single("file"),
   function (req, res) {
     // Vérifier que l'utilisateur est connecté
     if (!req.user.id) {
@@ -2101,6 +2418,8 @@ app.put(
     });
   }
 );
+
+
 // GET /songs?search=love&sort=play_count&page=1&pageSize=10
 //GET /songs?artist=The%20Beatles&sort=title&page=1&pageSize=10
 app.get("/songs", (req, res) => {
@@ -2119,7 +2438,7 @@ app.get("/songs", (req, res) => {
   let songs = [];
   let total = 0;
   let totalPages = 0;
-
+  let previousMonthYear = null;
   // Construction de la requête SQL en fonction des paramètres
   let query = `
   SELECT songs.*,users.name as user_name,  GROUP_CONCAT(DISTINCT CONCAT(tags.id, ':', tags.name)) as tags
@@ -2137,14 +2456,15 @@ app.get("/songs", (req, res) => {
     query += ` ORDER BY songs.created_at DESC`;
   }**/
   if (search) {
-    if (req.query.lyrics == 1) {
-      whereClauses.push(`(lyrics.lyrics LIKE ?)`);
-      params.push(`%${search}%`);
-    } else {
-      whereClauses.push(`(songs.title LIKE ? OR artists.name LIKE ?)`);
-      params.push(`%${search}%`, `%${search}%`);
-    }
+    //if (req.query.lyrics == 1) {
+    //whereClauses.push(`(lyrics.lyrics LIKE ?)`);
+    //params.push(`%${search}%`);
+    //} else {
+    whereClauses.push(`(LOWER(songs.title) LIKE LOWER(?) OR LOWER(artists.name) LIKE LOWER(?))`);
+    params.push(`%${search}%`, `%${search}%`);
+    // }
   }
+
   if (artistId) {
     whereClauses.push(`artists.id = ?`);
     params.push(artistId);
@@ -2206,6 +2526,8 @@ app.get("/songs", (req, res) => {
     } else {
       query += ` ORDER BY  songs.created_at desc`;
     }
+  } else {
+    query += ` ORDER BY  songs.created_at desc`;
   }
 
   // console.log(query);
@@ -2232,7 +2554,7 @@ app.get("/songs", (req, res) => {
             // Ajouter les artistes pour chaque chanson
             // Ajouter les artistes et les tags pour chaque chanson
             Promise.all(
-              songs.map((song) => {
+              songs.map((song, index) => {
                 return new Promise((resolve, reject) => {
                   connection.query(
                     `SELECT artists.id AS artist_id, artists.name AS artist_name FROM song_artist JOIN artists ON song_artist.artist_id = artists.id WHERE song_artist.song_id = ?`,
@@ -2330,6 +2652,19 @@ app.get("/songs", (req, res) => {
                       }
                     }
                   );
+                  /**const currentDate = new Date(song.created_at);
+                  const currentMonthYear = `${currentDate.getFullYear()}-${currentDate.getMonth() + 1}`;
+                  console.log('currentMonthYear',currentMonthYear);
+                  song.currentMonthYear = currentMonthYear;
+                  if (index === 0) {
+                    previousMonthYear = currentMonthYear;
+                    song.group = currentMonthYear;
+                  } else if (currentMonthYear !== previousMonthYear) {
+                    previousMonthYear = currentMonthYear;
+                    song.group = currentMonthYear;
+                  } else {
+                    song.group = "same";
+                  }**/
                 });
               })
             )
@@ -2348,6 +2683,11 @@ app.get("/songs", (req, res) => {
     }
   );
 });
+
+
+
+
+
 
 app.get("/users/songs", authenticateUser, (req, res) => {
   const {
@@ -2455,7 +2795,7 @@ app.get("/users/songs", authenticateUser, (req, res) => {
       query += ` ORDER BY  songs.created_at desc`;
     }
   }
-
+  let previousMonthYear = null;
   // console.log(query);
   connection.query(
     `SELECT COUNT(*) as total FROM (${query}) as q`,
@@ -2480,7 +2820,7 @@ app.get("/users/songs", authenticateUser, (req, res) => {
             // Ajouter les artistes pour chaque chanson
             // Ajouter les artistes et les tags pour chaque chanson
             Promise.all(
-              songs.map((song) => {
+              songs.map((song, index) => {
                 return new Promise((resolve, reject) => {
                   connection.query(
                     `SELECT artists.id AS artist_id, artists.name AS artist_name FROM song_artist JOIN artists ON song_artist.artist_id = artists.id WHERE song_artist.song_id = ?`,
@@ -2565,6 +2905,7 @@ app.get("/users/songs", authenticateUser, (req, res) => {
                         reject(err);
                       } else {
                         if (artistsResult.length > 0) {
+
                           song.info = {
                             name: artistsResult[0]?.name,
                             img: "",
@@ -2578,6 +2919,18 @@ app.get("/users/songs", authenticateUser, (req, res) => {
                       }
                     }
                   );
+                  const currentDate = new Date(song.created_at);
+                  const currentMonthYear = `${currentDate.getFullYear()}-${currentDate.getMonth() + 1}`;
+                  song.currentMonthYear = currentMonthYear;
+                  if (index === 0) {
+                    previousMonthYear = currentMonthYear;
+                    song.group = currentMonthYear;
+                  } else if (currentMonthYear !== previousMonthYear) {
+                    previousMonthYear = currentMonthYear;
+                    song.group = currentMonthYear;
+                  } else {
+                    song.group = "same";
+                  }
                 });
               })
             )
@@ -2617,7 +2970,7 @@ app.get("/exists/songs", (req, res) => {
 app.get("/songs/:id/lyrics", function (req, res) {
   const songId = req.params.id;
   connection.query(
-    "SELECT lyrics FROM lyrics WHERE song_id = ?",
+    "SELECT lyrics.lyrics as lyrics,lyrics.remaining,songs.bgtype, songs.styles, songs.background FROM lyrics,songs WHERE  songs.id = lyrics.song_id and  lyrics.song_id = ?",
     [songId],
     function (err, rows, fields) {
       if (err) {
@@ -2630,7 +2983,43 @@ app.get("/songs/:id/lyrics", function (req, res) {
       }
 
       const lyrics = rows[0].lyrics;
-      res.status(200).json({ lyrics });
+      const remaining = rows[0].remaining;
+      const styles = rows[0].styles || {
+        fontSize: 16,
+        fontFamily: 'Stars',
+        align: 'center',
+        fillEnabled: true,
+        fillActive: 'rgba(255, 0, 0, 1)',
+        fillInactive: 'rgba(255, 255, 255, 1)',
+        borderActive: 'rgba(255, 0, 0, 1)',
+        borderInactive: 'rgba(0, 0, 0, 1)',
+        borderActiveWidth: 1,
+        borderInActiveWidth: 1,
+        lineHeight: 1,
+        shadowEnabled: false,
+        shadowColor: 'rgba(0, 0, 0, 0.5)',
+        shadowBlur: 5,
+        strokeEnabled: false,
+        stroke: 'rgba(0, 0, 0, 1)',
+        strokeWidth: 1,
+        backgroundEnabled: true,
+        background: {
+          fill: 'rgba(0, 0, 0, 1)',
+        },
+      };
+      const background = rows[0].background || 'rgba(0,0,0,1)';
+      console.log(rows[0]);
+      let tx = rows[0].bgtype || 'color';
+      console.log('type', tx);
+      res.status(200).json({
+        lyrics: lyrics,
+        remaining: remaining,
+        lookFeel: {
+          styles: styles,
+          background: background,
+          bgtype: tx
+        }
+      });
     }
   );
 });
@@ -3636,20 +4025,41 @@ app.get("/search/tags", (req, res) => {
 
 app.get("/popular/songs", (req, res) => {
   connection.query(
-    "SELECT * FROM songs WHERE popularite >0  ORDER BY popularite DESC LIMIT 30",
+    "SELECT * FROM songs WHERE popularite >0  ORDER BY popularite DESC LIMIT 5",
     [],
     (error, results, fields) => {
+      let data = [];
       if (error) {
         res.status(500).send({ error: "Error retrieving popular songs." });
       } else {
-        console.log(results);
-        let data = [];
-        if (results.length > 0) {
-          results.forEach((element) => {
-            data.push(element.title);
+        const artistPromises = results.map((el, index) => {
+          data[index] = { ...el };
+          return new Promise((resolve, reject) => {
+            connection.query(
+              `SELECT artists.id AS artist_id, artists.name AS artist_name FROM song_artist JOIN artists ON song_artist.artist_id = artists.id WHERE song_artist.song_id = ?`,
+              [el.id],
+              function (err, artistsResult) {
+                if (err) {
+                  reject(err);
+                } else {
+                  const artistNames = artistsResult
+                    .map((artist) => artist.artist_name)
+                    .join(", ");
+
+                  data[index].artists = artistNames;
+                  resolve();
+                }
+              }
+            );
           });
-        }
-        res.send(data);
+        });
+        Promise.all(artistPromises)
+          .then(() => {
+            res.send(data);
+          })
+          .catch((err) => {
+            console.error(err);
+          });
       }
     }
   );
@@ -3891,7 +4301,16 @@ app.get('/my/notifications', authenticateUser, (req, res) => {
       });
   });
 });
-
+app.get('/proxy-image', (req, res) => {
+  const songmid = req.query.songmid; // Get the URL from the query parameters
+  const imageUrl = `https://i.ytimg.com/vi/${songmid}/hqdefault.jpg`;
+  const proxyRequest = request(imageUrl);
+  proxyRequest.on('error', (error) => {
+    console.error(error);
+    res.sendFile('uploads/default-img.jpg', { root: __dirname });
+  });
+  proxyRequest.pipe(res);
+});
 app.get('/count/notifications', authenticateUser, (req, res) => {
   const userId = req.user.id;
   const query = `
@@ -3908,7 +4327,39 @@ app.get('/count/notifications', authenticateUser, (req, res) => {
     res.json(results);
   });
 });
+function chunkFile(music) {
+  var stat = fs.statSync(music);
+  range = req.headers.range;
+  var readStream;
+  if (range !== undefined) {
+    var parts = range.replace(/bytes=/, "").split("-");
+    var partial_start = parts[0];
+    var partial_end = parts[1];
 
+    if ((isNaN(partial_start) && partial_start.length > 1) || (isNaN(partial_end) && partial_end.length > 1)) {
+      return res.sendStatus(500);
+    }
+    var start = parseInt(partial_start, 10);
+    var end = partial_end ? parseInt(partial_end, 10) : stat.size - 1;
+    var content_length = (end - start) + 1;
+
+    res.status(206).header({
+      'Content-Type': 'audio/mpeg',
+      'Content-Length': content_length,
+      'Content-Range': "bytes " + start + "-" + end + "/" + stat.size
+    });
+
+    // Read the stream of starting & ending part
+    readStream = fs.createReadStream(music, { start: start, end: end });
+  } else {
+    res.header({
+      'Content-Type': 'audio/mpeg',
+      'Content-Length': stat.size
+    });
+    readStream = fs.createReadStream(music);
+  }
+  readStream.pipe(res);
+}
 function isMusicDownloaded(videoId) {
   const filePath = path.join(__dirname, 'audios', videoId + '.mp3');
   return fs.existsSync(filePath);
@@ -3918,7 +4369,10 @@ app.get('/youtube/stream', (req, res) => {
   const videoId = req.query.videoId;
 
   if (isMusicDownloaded(videoId)) {
+    //var stream = fs.createReadStream(req.protocol + "://" + req.get("host") + "/audios/" + videoId + '.mp3', {bufferSize: 64 * 1024})
+    // stream.pipe(res);
     // Si la musique est déjà téléchargée, renvoyer l'URL existante
+    //  chunkFile(req.protocol + "://" + req.get("host") + "/audios/" + videoId + '.mp3')
     res.json({
       url: req.protocol + "://" + req.get("host") + "/audios/" + videoId + '.mp3'
     });
@@ -3934,6 +4388,9 @@ app.get('/youtube/stream', (req, res) => {
       }));
     y.on('finish', function (fileName) {
       const downloadedFilePath = req.protocol + "://" + req.get("host") + "/audios/" + videoId + '.mp3';
+
+      // var stream = fs.createReadStream(downloadedFilePath, {bufferSize: 64 * 1024})
+      //   stream.pipe(res);
       res.json({
         url: downloadedFilePath
       });
@@ -3941,7 +4398,294 @@ app.get('/youtube/stream', (req, res) => {
 
   }
 });
+let validTokens = [];
+function generateToken(filename) {
+  const token = Math.random().toString(36).substr(2);
+  const expiration = Date.now() + 60 * 60 * 1000;
+  validTokens.push({ token, filename, expiration });
+  return token;
+}
+app.get('/generate-access/:filename', (req, res) => {
+  const filename = req.params.filename;
+  const token = generateToken(filename);
+  const accessURL = `/temp-mp3/${token}`;
 
+  res.send(`Lien d'accès temporaire : <a href="${accessURL}">${accessURL}</a>`);
+});
+
+app.get('/temp-mp3/:token', (req, res) => {
+  const token = req.params.token;
+
+  // Vérifiez si le token est valide en le comparant à ceux stockés côté serveur
+  const validToken = validTokens.find(item => item.token === token);
+
+  if (validToken && validToken.expiration > Date.now()) {
+    const filename = validToken.filename;
+    const filePath = __dirname + '/audios/' + filename + ".mp3";
+    console.log('filePath', filePath);
+    fs.readFile(filePath, (err, data) => {
+      if (err) {
+        return res.status(500).send('Erreur lors de la lecture du fichier.');
+      }
+
+      res.setHeader('Content-Type', 'audio/mp3');
+      res.setHeader('Content-Length', data.length);
+      res.setHeader('Content-Disposition', 'attachment; filename=' + filename);
+
+      res.send(data);
+    });
+  } else {
+    res.status(401).send('Lien expiré ou invalide.');
+  }
+});
+// Exemple de stockage des utilisateurs (simulé en mémoire)
+let users = [
+  { id: 1, username: 'utilisateur1', email: 'utilisateur1@example.com', email_verified: true, email_verification_token: null },
+  { id: 2, username: 'utilisateur2', email: 'utilisateur2@example.com', email_verified: false, email_verification_token: null },
+];
+
+
+const roles = {
+  admin: 'admin',
+  user: 'user',
+};
+const permissions = {
+  read: 'read',
+  write: 'write',
+};
+const rolePermissions = {
+  admin: [permissions.read, permissions.write],
+  user: [permissions.read],
+};
+const authorize = (requiredRoles, requiredPermissions) => {
+  return (req, res, next) => {
+    const hasRequiredRole = req.user && req.user.roles.some(role => requiredRoles.includes(role));
+    const hasRequiredPermissions = req.user &&
+      requiredPermissions.every(permission => req.user.roles.some(role => rolePermissions[role] && rolePermissions[role].includes(permission)));
+
+    if (hasRequiredRole || hasRequiredPermissions) {
+      next();
+    } else {
+      return res.status(403).json({
+        'success': false,
+        'message': 'User does not have required role!'
+      });
+    }
+  };
+};
+app.get('/radmin', authorize([roles.admin], []), (req, res) => {
+  res.json({ message: 'Accès autorisé à la route admin' });
+});
+
+// Endpoint pour attribuer un rôle à un utilisateur
+app.post('/assign-role', (req, res) => {
+  const { userId, role } = req.body;
+
+  // Vérifier si l'utilisateur existe
+  const userIndex = users.findIndex(user => user.id === userId);
+  if (userIndex === -1) {
+    return res.status(404).json({ message: 'Utilisateur non trouvé' });
+  }
+
+  // Vérifier si le rôle est valide
+  const validRoles = ['user', 'admin']; // Ajoutez tous les rôles valides
+  if (!validRoles.includes(role)) {
+    return res.status(400).json({ message: 'Rôle non valide' });
+  }
+
+  // Attribuer le rôle à l'utilisateur
+  users[userIndex].roles.push(role);
+
+  // Attribuer les permissions correspondantes au rôle
+  const rolePermissions = getPermissionsForRole(role);
+  users[userIndex].permissions.push(...rolePermissions);
+
+  res.json({ message: `Rôle ${role} attribué à l'utilisateur avec succès` });
+});
+
+// Fonction pour obtenir les permissions associées à un rôle
+function getPermissionsForRole(role) {
+  switch (role) {
+    case 'user':
+      return ['read'];
+    case 'admin':
+      return ['read', 'write'];
+    default:
+      return [];
+  }
+}
+app.post('/revoke-role', (req, res) => {
+  const { userId, roleToRevoke } = req.body;
+
+  // Vérifier si l'utilisateur existe
+  const userIndex = users.findIndex(user => user.id === userId);
+  if (userIndex === -1) {
+    return res.status(404).json({ message: 'Utilisateur non trouvé' });
+  }
+
+  // Vérifier si le rôle à révoquer est présent
+  const { roles } = users[userIndex];
+  const roleIndex = roles.indexOf(roleToRevoke);
+  if (roleIndex === -1) {
+    return res.status(400).json({ message: `L'utilisateur n'a pas le rôle ${roleToRevoke}` });
+  }
+
+  // Révoquer le rôle
+  roles.splice(roleIndex, 1);
+
+  res.json({ message: `Rôle ${roleToRevoke} révoqué avec succès à l'utilisateur` });
+});
+
+// Exemple de stockage des demandes de rôles (simulé en mémoire)
+let roleRequests = [];
+
+// Endpoint pour demander un nouveau rôle
+app.post('/request-role', (req, res) => {
+  const { userId, requestedRole } = req.body;
+
+  // Vérifier si la demande existe déjà
+  const existingRequest = roleRequests.find(request => request.userId === userId && request.requestedRole === requestedRole);
+  if (existingRequest) {
+    return res.status(400).json({ message: 'La demande de rôle existe déjà' });
+  }
+
+  // Ajouter la demande à la liste
+  roleRequests.push({ userId, requestedRole });
+
+  res.json({ message: 'Demande de rôle soumise avec succès à l\'administrateur' });
+});
+
+// Endpoint pour traiter une demande de rôle par l'administrateur
+app.post('/process-role-request', (req, res) => {
+  const { userId, requestedRole, approve } = req.body;
+
+  // Vérifier si la demande existe
+  const requestIndex = roleRequests.findIndex(request => request.userId === userId && request.requestedRole === requestedRole);
+  if (requestIndex === -1) {
+    return res.status(404).json({ message: 'Demande de rôle non trouvée' });
+  }
+
+  // Supprimer la demande de la liste
+  roleRequests.splice(requestIndex, 1);
+
+  // Traiter la demande (approuver ou refuser)
+  if (approve) {
+    // Implémentez la logique d'attribution de rôle ici
+    // ...
+
+    res.json({ message: `Rôle ${requestedRole} attribué avec succès à l'utilisateur ${userId}` });
+  } else {
+    res.json({ message: `Demande de rôle ${requestedRole} refusée pour l'utilisateur ${userId}` });
+  }
+});
+// Endpoint pour demander à un administrateur d'attribuer un rôle
+app.post('/request-admin-role', (req, res) => {
+  const { userId, requestedRole } = req.body;
+
+  // Vérifier si la demande existe déjà
+  const existingRequest = roleRequests.find(request => request.userId === userId && request.requestedRole === requestedRole);
+  if (existingRequest) {
+    return res.status(400).json({ message: 'La demande de rôle existe déjà' });
+  }
+
+  // Ajouter la demande à la liste
+  roleRequests.push({ userId, requestedRole });
+
+  res.json({ message: 'Demande de rôle soumise avec succès à l\'administrateur' });
+});
+// Endpoint pour afficher les demandes de rôles en attente pour l'administrateur
+app.get('/admin-role-requests', (req, res) => {
+  // Retourner la liste des demandes en attente
+  res.json(roleRequests);
+});
+// Endpoint pour que l'utilisateur approuve ou refuse une demande de rôle
+app.post('/user-respond-role-request', (req, res) => {
+  const { userId, requestId, approve } = req.body;
+
+  // Vérifier si la demande existe
+  const requestIndex = roleRequests.findIndex(request => request.id === requestId && request.userId === userId);
+  if (requestIndex === -1) {
+    return res.status(404).json({ message: 'Demande de rôle non trouvée' });
+  }
+
+  // Traiter la demande (approuver ou refuser)
+  if (approve) {
+    // Implémentez la logique d'attribution de rôle ici
+    // ...
+
+    res.json({ message: `Rôle attribué avec succès à l'utilisateur ${userId}` });
+  } else {
+    // Vous pouvez également implémenter une logique pour gérer le refus de la demande
+    res.json({ message: `Demande de rôle refusée pour l'utilisateur ${userId}` });
+  }
+
+  // Supprimer la demande de la liste après avoir traité la réponse
+  roleRequests.splice(requestIndex, 1);
+});
+// Endpoint pour vérifier les permissions d'un utilisateur
+app.get('/check-permissions/:userId', (req, res) => {
+  const userId = parseInt(req.params.userId);
+  const user = users.find(user => user.id === userId);
+
+  if (!user) {
+    return res.status(404).json({ message: 'Utilisateur non trouvé' });
+  }
+
+  res.json({ permissions: user.permissions });
+});
+
+// Endpoint pour demander la modification d'e-mail
+app.post('/change-email-request', (req, res) => {
+  const { userId, newEmail } = req.body;
+
+  // Vérifier si l'utilisateur existe
+  const user = users.find(user => user.id === userId);
+  if (!user) {
+    return res.status(404).json({ message: 'Utilisateur non trouvé' });
+  }
+
+  // Générer un token unique
+  const verificationToken = crypto.randomBytes(20).toString('hex');
+
+  // Mettre à jour l'utilisateur avec le nouveau mail et le token
+  user.email = newEmail;
+  user.email_verified = false;
+  user.email_verification_token = verificationToken;
+
+  // Envoyer un e-mail de confirmation (simulation)
+  sendConfirmationEmail(user.email, verificationToken);
+
+  res.json({ message: 'Demande de modification d\'e-mail effectuée avec succès' });
+});
+
+// Fonction de simulation d'envoi d'e-mail de confirmation
+function sendConfirmationEmail(email, token) {
+  // Ici, vous implémenteriez le code réel pour envoyer un e-mail de confirmation
+  console.log(`Email de confirmation envoyé à ${email} avec le token ${token}`);
+}
+
+// Endpoint pour confirmer la modification d'e-mail
+app.post('/confirm-email-change/:userId/:token', (req, res) => {
+  const userId = parseInt(req.params.userId);
+  const token = req.params.token;
+
+  // Vérifier si l'utilisateur existe
+  const user = users.find(user => user.id === userId);
+  if (!user) {
+    return res.status(404).json({ message: 'Utilisateur non trouvé' });
+  }
+
+  // Vérifier si le token correspond
+  if (user.email_verification_token !== token) {
+    return res.status(401).json({ message: 'Token de vérification invalide' });
+  }
+
+  // Mettre à jour l'utilisateur et marquer l'e-mail comme vérifié
+  user.email_verified = true;
+  user.email_verification_token = null;
+
+  res.json({ message: 'Modification d\'e-mail confirmée avec succès' });
+});
 
 // Lancement du serveur
 server.listen(8100, () => {

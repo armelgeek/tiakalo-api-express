@@ -21,6 +21,7 @@ async function getStream(url, videoParams, proxyAgent) {
 
         return stream
     } catch (e) {
+        console.log('get stream', e);
         return e
     }
 }
