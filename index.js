@@ -69,10 +69,10 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 const connection = mysql.createConnection({
-  host: process.env.HOST,
-  user: process.env.USER,
-  password: process.env.PASSWORD,
-  database: process.env.DATABASE,
+  host: "localhost",
+  user: "armel",
+  password: "@Callmewanes96",
+  database:"tiakalo",
   port: 3306
 });
 
