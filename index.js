@@ -77,11 +77,11 @@ const connection = mysql.createConnection({
 
 connection.connect((err) => {
   if (err) {
-    // console.log(`Error connecting to database: ${err}`);
+    console.log(`Error connecting to database: ${err}`);
     return;
   }
 
-  // console.log('Connected to database successfully!');
+  console.log('Connected to database successfully!');
 });
 const transporter = nodemailer.createTransport({
   host: "0.0.0.0", // votre serveur SMTP
