@@ -1,0 +1,6 @@
+mode connecté que doi fonction 
+enlver les detail local storage
+chasser le code dupliquer 
+mettre en composant comme la liste 
+
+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

@@ -5,7 +5,8 @@
   "author": "Armel wanes",
   "license": "MIT",
   "scripts": {
-    "test": "jest --watch"
+    "test": "jest --watch",
+    "build": "ncc build index.js -o dist"
   },
   "dependencies": {
     "@distube/ytsr": "^1.1.9",
@@ -40,6 +41,7 @@
   "devDependencies": {
     "chai": "^4.3.7",
     "jest": "^29.5.0",
-    "mocha": "^10.2.0"
+    "mocha": "^10.2.0",
+    "@vercel/ncc": "latest"
   }
 }
