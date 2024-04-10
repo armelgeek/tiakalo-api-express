@@ -52,8 +52,8 @@ app.use(
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 // Configuration de l'upload de fichier avec Multer
-app.use("/uploads", express.static("uploads"));
-app.use("/audios", express.static("audios"));
+app.use("/api/uploads", express.static("uploads"));
+app.use("/api/audios", express.static("audios"));
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, "./uploads/");
