@@ -1325,7 +1325,7 @@ app.put("/api/me", authenticateUser, (req, res) => {
         if ((name && name !== currentName) || (email && email !== currentEmail)) {
           const confirmationToken = randomUUID();
           const emailConfirmedExpiration = Date.now() + 10 * 60 * 1000;
-          const confirmationLink = `http://localhost:5173/confirmation/${confirmationToken}`;
+          const confirmationLink = `http://tiakalo.org/confirmation/${confirmationToken}`;
           let updateFields = [];
           let updateParams = [];
           let updateQuery = "UPDATE users SET";
@@ -3589,7 +3589,7 @@ app.get('/api/youtube/stream', (req, res) => {
     // Si la musique est déjà téléchargée, renvoyer l'URL existante
     //  chunkFile(req.protocol + "://" + req.get("host") + "/audios/" + videoId + '.mp3')
     res.json({
-      url: req.protocol + "://" + req.get("host") + "/api/audios/" + videoId + '.mp3'
+      url: "http://tiakalo.org/api/audios/" + videoId + '.mp3'
     });
   } else {
     // Si la musique n'est pas encore téléchargée, procéder au téléchargement
@@ -3602,7 +3602,7 @@ app.get('/api/youtube/stream', (req, res) => {
         error: "Une erreur s'est produite lors du téléchargement"
       }));
     y.on('finish', function (fileName) {
-      const downloadedFilePath = req.protocol + "://" + req.get("host") + "/api/audios/" + videoId + '.mp3';
+      const downloadedFilePath = "http://tiakalo.org/api/audios/" + videoId + '.mp3';
 
       // var stream = fs.createReadStream(downloadedFilePath, {bufferSize: 64 * 1024})
       //   stream.pipe(res);
