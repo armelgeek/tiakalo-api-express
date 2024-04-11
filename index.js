@@ -1,3 +1,5 @@
+const JWT_SECRET="AmdrGauJ6RO8tpopgrvTjr6VYSW5oMG1dySkcwJoBDCZdkFmv1LyiZjRMjm6hUpc"
+const REFRESH_TOKEN_SECRET="W7AdwGW8qlgxDpu7SvK75MG6i20Kr9dCXhylemesPJtR6x5xTf9RVd2pytioXv09"
 const express = require("express");
 const bodyParser = require("body-parser");
 const mysql = require("mysql2");
@@ -200,7 +202,7 @@ const authenticateUser = (req, res, next) => {
     return res.status(401).json({ message: "Authorization header missing" });
   // Vérifier que le token est valide
 
-  jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+  jwt.verify(token, JWT_SECRET, (err, user) => {
     if (err) return res.status(403).json({ message: "Token invalide" });
     req.user = user;
     next();
@@ -1447,7 +1449,7 @@ app.put("/api/update/bio", authenticateUser, (req, res) => {
 /**app.get('/confirmation/:token', async (req, res) => {
   const token = req.params.token;
   try {
-    jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+    jwt.verify(token, JWT_SECRET, (err, user) => {
       if (err) {
         return res.sendStatus(403);
       }
@@ -1904,7 +1906,7 @@ app.post("/api/verify", (req, res) => {
                       username: user.name,
                       photo: user.photo,
                     },
-                    process.env.JWT_SECRET,
+                    JWT_SECRET,
                     { expiresIn: "10s" }
                   );
                   const refreshToken = jwt.sign(
@@ -1915,7 +1917,7 @@ app.post("/api/verify", (req, res) => {
                       username: user.name,
                       photo: user.photo,
                     },
-                    process.env.REFRESH_TOKEN_SECRET,
+                    REFRESH_TOKEN_SECRET,
                     { expiresIn: "7d" }
                   );
                   connection.query(
@@ -2091,7 +2093,7 @@ app.post("/api/login", (req, res) => {
                 username: user.name,
                 photo: user.photo,
               },
-              process.env.JWT_SECRET,
+              JWT_SECRET,
               { expiresIn: "10s" }
             );
             const refreshToken = jwt.sign(
@@ -2102,7 +2104,7 @@ app.post("/api/login", (req, res) => {
                 username: user.name,
                 photo: user.photo,
               },
-              process.env.REFRESH_TOKEN_SECRET,
+              REFRESH_TOKEN_SECRET,
               { expiresIn: "8d" }
             );
             connection.query(
@@ -2136,7 +2138,7 @@ app.post("/api/login", (req, res) => {
 
 app.post("/api/refresh-token", (req, res) => {
   const { refreshToken } = req.body;
-  jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, (err, user) => {
+  jwt.verify(refreshToken, REFRESH_TOKEN_SECRET, (err, user) => {
     if (err) {
       return res.sendStatus(403);
     }
@@ -2156,7 +2158,7 @@ app.post("/api/refresh-token", (req, res) => {
               username: user.username,
               photo: user.photo,
             },
-            process.env.JWT_SECRET,
+            JWT_SECRET,
             { expiresIn: "1d" }
           );
           res.status(200).json({ token });
@@ -3199,7 +3201,7 @@ app.get("/api/exists/songs", (req, res) => {
     }
   );
 });
-app.get("/songs/:id/lyrics", function (req, res) {
+app.get("/api/songs/:id/lyrics", function (req, res) {
   const songId = req.params.id;
   connection.query(
     "SELECT lyrics.lyrics as lyrics,lyrics.remaining,songs.bgtype,songs.particule, songs.styles, songs.background FROM lyrics,songs WHERE  songs.id = lyrics.song_id and  lyrics.song_id = ?",
