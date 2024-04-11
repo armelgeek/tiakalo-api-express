@@ -1670,7 +1670,7 @@ app.post("/api/user/:id/suspend", (req, res) => {
   );
 });
 
-app.delete("/songs/:id", authenticateUser, (req, res) => {
+app.delete("/api/songs/:id", authenticateUser, (req, res) => {
   const songId = req.params.id;
   connection.beginTransaction((err) => {
     if (err) throw err;
