@@ -334,9 +334,9 @@ app.get("/api/artists", (req, res) => {
     }
 
     if (tags) {
-      console.log("tags", tags);
+     // console.log("tags", tags);
       let tagList = tags.split(",");
-      console.log("tagsList", tagList);
+      //console.log("tagsList", tagList);
       if (tagList.includes("Tous") || tagList.includes("tous")) {
         tagList = ["tout"];
       }
