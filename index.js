@@ -1295,7 +1295,7 @@ app.get("/api/statistic/:id", (req, res) => {
     }
   );
 });
-app.get("/me", authenticateUser, checkIfSuspended, (req, res) => {
+app.get("/api/me", authenticateUser, checkIfSuspended, (req, res) => {
   const userId = req.user.id;
   // console.log(userId);
   connection.execute(
