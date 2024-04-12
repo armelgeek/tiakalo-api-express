@@ -2373,8 +2373,7 @@ app.put(
         .json({ message: "Vous devez télécharger une photo." });
     }
     const userId = req.user.id;
-    const photoUrl =
-      req.protocol + "://" + req.get("host") + "/" + req.file.path;
+    const photoUrl ="https://" + req.get("host") + "/" + req.file.path;
     const sql = "UPDATE users SET photo = ? WHERE id = ?";
     connection.query(sql, [photoUrl, userId], function (err, result) {
       if (err) {
