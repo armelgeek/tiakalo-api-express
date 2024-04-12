@@ -27,15 +27,3 @@ jobs:
           source: "dist/"
           target: '/var/www/tiakalo/api/'
           overwrite: true
-      - name: SSH to server
-        uses: appleboy/ssh-action@v0.1.10
-        with:
-          host: ${{ secrets.HOST }}
-          username: ${{ secrets.USERNAME }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: 22
-          script: |
-              cd /var/www/tiakalo/api/
-              pm2 reload api
-
-  
