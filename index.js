@@ -54,8 +54,8 @@ app.use(
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 // Configuration de l'upload de fichier avec Multer
-app.use("/api/uploads", express.static("uploads"));
-app.use("/api/audios", express.static("audios"));
+app.use("/uploads", express.static("uploads"));
+app.use("/audios", express.static("audios"));
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, "./uploads/");
@@ -274,7 +274,7 @@ const authenticateUser = (req, res, next) => {
       .send("Une erreur est survenue lors de la récupération des tags.");
   }
 });**/
-app.get("/api/artists", (req, res) => {
+app.get("/artists", (req, res) => {
   try {
     const input = req.query.q;
     const tags = req.query.tags;
@@ -401,7 +401,7 @@ app.get("/api/artists", (req, res) => {
       .send("Une erreur est survenue lors de la récupération des tags.");
   }
 });
-app.post("/api/songs", authenticateUser, (req, res) => {
+app.post("/songs", authenticateUser, (req, res) => {
   const userId = req.user.id;
   const song = {
     title: req.body.title,
@@ -833,7 +833,7 @@ app.post("/api/songs", authenticateUser, (req, res) => {
   });
 });
 
-app.put("/api/songs/:id", authenticateUser, (req, res, next) => {
+app.put("/songs/:id", authenticateUser, (req, res, next) => {
   const songId = req.params.id;
   const userId = req.user.id;
   const song = {
@@ -1152,7 +1152,7 @@ app.put("/api/songs/:id", authenticateUser, (req, res, next) => {
   });
 });
 
-app.get("/api/songs/:id", (req, res) => {
+app.get("/songs/:id", (req, res) => {
   const songId = req.params.id;
 
   // Récupérer la chanson correspondant à l'ID fourni
@@ -1220,7 +1220,7 @@ app.get("/api/songs/:id", (req, res) => {
     );
   });
 });
-app.get("/api/get/after/:id", (req, res) => {
+app.get("/get/after/:id", (req, res) => {
   const songId = req.params.id;
   const tagName = req.query.tagName;
 
@@ -1278,7 +1278,7 @@ app.get("/api/get/after/:id", (req, res) => {
     );
   }
 });
-app.get("/api/statistic/:id", (req, res) => {
+app.get("/statistic/:id", (req, res) => {
   const userId = req.params.id;
   // console.log(userId);
   connection.execute(
@@ -1295,7 +1295,7 @@ app.get("/api/statistic/:id", (req, res) => {
     }
   );
 });
-app.get("/api/me", authenticateUser, checkIfSuspended, (req, res) => {
+app.get("/me", authenticateUser, checkIfSuspended, (req, res) => {
   const userId = req.user.id;
   // console.log(userId);
   connection.execute(
@@ -1314,7 +1314,7 @@ app.get("/api/me", authenticateUser, checkIfSuspended, (req, res) => {
 });
 
 
-app.put("/api/me", authenticateUser, (req, res) => {
+app.put("/me", authenticateUser, (req, res) => {
   const userId = req.user.id;
   const { name, email } = req.body;
   connection.query(
@@ -1327,7 +1327,7 @@ app.put("/api/me", authenticateUser, (req, res) => {
         if ((name && name !== currentName) || (email && email !== currentEmail)) {
           const confirmationToken = randomUUID();
           const emailConfirmedExpiration = Date.now() + 10 * 60 * 1000;
-          const confirmationLink = `http://93.127.162.190/confirmation/${confirmationToken}`;
+          const confirmationLink = `https://api.tiakalo.org/confirmation/${confirmationToken}`;
           let updateFields = [];
           let updateParams = [];
           let updateQuery = "UPDATE users SET";
@@ -1408,7 +1408,7 @@ app.put("/api/me", authenticateUser, (req, res) => {
     }
   );
 });
-app.put("/api/update/bio", authenticateUser, (req, res) => {
+app.put("/update/bio", authenticateUser, (req, res) => {
   const userId = req.user.id;
   const { bio } = req.body;
   try {
@@ -1466,7 +1466,7 @@ app.put("/api/update/bio", authenticateUser, (req, res) => {
   }
 });**/
 
-app.get("/api/profile/info/:id", (req, res) => {
+app.get("/profile/info/:id", (req, res) => {
   const userId = req.params.id;
   // console.log(userId);
   connection.execute(
@@ -1485,7 +1485,7 @@ app.get("/api/profile/info/:id", (req, res) => {
 });
 
 // Add route for email confirmation
-app.put('/api/email/confirmation', async (req, res) => {
+app.put('/email/confirmation', async (req, res) => {
   const confirmationId = req.body.confirmationId;
 
   try {
@@ -1541,7 +1541,7 @@ app.put('/api/email/confirmation', async (req, res) => {
   }
 });
 
-app.put('/api/change-password', authenticateUser, async (req, res) => {
+app.put('/change-password', authenticateUser, async (req, res) => {
   const userId = req.user.id;
   const { oldPassword, newPassword, confirmPassword } = req.body;
   try {
@@ -1587,7 +1587,7 @@ app.put('/api/change-password', authenticateUser, async (req, res) => {
   }
 });
 
-app.delete('/api/delete-account', authenticateUser, async (req, res) => {
+app.delete('/delete-account', authenticateUser, async (req, res) => {
   const userIdToDelete = req.user.id;
   const transferToUserId = 1;
   const { password } = req.body;
@@ -1650,7 +1650,7 @@ app.delete('/api/delete-account', authenticateUser, async (req, res) => {
 });
 
 
-app.post("/api/user/:id/suspend", (req, res) => {
+app.post("/user/:id/suspend", (req, res) => {
   const userId = req.params.id;
   const { suspendedUntil } = req.body;
 
@@ -1670,7 +1670,7 @@ app.post("/api/user/:id/suspend", (req, res) => {
   );
 });
 
-app.delete("/api/songs/:id", authenticateUser, (req, res) => {
+app.delete("/songs/:id", authenticateUser, (req, res) => {
   const songId = req.params.id;
   connection.beginTransaction((err) => {
     if (err) throw err;
@@ -1727,9 +1727,9 @@ app.delete("/api/songs/:id", authenticateUser, (req, res) => {
     );
   });
 });
-app.post("/api/register", (req, res) => {
+app.post("/register", (req, res) => {
   const { username, email, password, confirmPassword } = req.body;
-  const photo = "https://ui-avatars.com/api/?name=" + username;
+  const photo = "https://ui-avatars.com/?name=" + username;
   const verificationCode = generateRandomCode();
 
   connection.query(
@@ -1797,7 +1797,7 @@ app.post("/api/register", (req, res) => {
     }
   );
 });
-app.post("/api/verify", (req, res) => {
+app.post("/verify", (req, res) => {
   const { code, password } = req.body;
   connection.query(
     "SELECT * FROM users WHERE verification_token = ?  AND verification_token_expires_at > NOW()",
@@ -1942,7 +1942,7 @@ app.post("/api/verify", (req, res) => {
     }
   );
 });
-app.post("/api/regenerate/verify/code", (req, res) => {
+app.post("/regenerate/verify/code", (req, res) => {
   const email = req.body.email;
   connection.query(
     "SELECT * FROM users WHERE email = ?",
@@ -1978,7 +1978,7 @@ app.post("/api/regenerate/verify/code", (req, res) => {
     }
   );
 });
-app.post("/api/login", (req, res) => {
+app.post("/login", (req, res) => {
   const { email, password } = req.body;
   connection.query(
     "SELECT * FROM users WHERE email = ?",
@@ -2136,7 +2136,7 @@ app.post("/api/login", (req, res) => {
   );
 });
 
-app.post("/api/refresh-token", (req, res) => {
+app.post("/refresh-token", (req, res) => {
   const { refreshToken } = req.body;
   jwt.verify(refreshToken, REFRESH_TOKEN_SECRET, (err, user) => {
     if (err) {
@@ -2168,7 +2168,7 @@ app.post("/api/refresh-token", (req, res) => {
   });
 });
 
-app.post("/api/password/reset", (req, res) => {
+app.post("/password/reset", (req, res) => {
   const email = req.body.email;
   connection.query(
     "SELECT * FROM users WHERE email = ?",
@@ -2208,7 +2208,7 @@ app.post("/api/password/reset", (req, res) => {
     }
   );
 });
-app.post("/api/password/reset/verify", (req, res) => {
+app.post("/password/reset/verify", (req, res) => {
   const email = req.body.email;
   const code = req.body.code;
   connection.query(
@@ -2229,7 +2229,7 @@ app.post("/api/password/reset/verify", (req, res) => {
     }
   );
 });
-app.post("/api/password/new", (req, res) => {
+app.post("/password/new", (req, res) => {
   const email = req.body.email;
   const code = req.body.code;
   const newPassword = req.body.newPassword;
@@ -2295,7 +2295,7 @@ app.post("/api/password/new", (req, res) => {
     }
   );
 });
-app.post("/api/user/:id/block", (req, res) => {
+app.post("/user/:id/block", (req, res) => {
   const userId = req.params.id;
 
   connection.execute(
@@ -2315,7 +2315,7 @@ app.post("/api/user/:id/block", (req, res) => {
 });
 
 // Débloquer un utilisateur
-app.post("/api/user/:id/unblock", (req, res) => {
+app.post("/user/:id/unblock", (req, res) => {
   const userId = req.params.id;
 
   connection.execute(
@@ -2334,7 +2334,7 @@ app.post("/api/user/:id/unblock", (req, res) => {
   );
 });
 
-app.put("/api/users/:id", authenticateUser, async (req, res) => {
+app.put("/users/:id", authenticateUser, async (req, res) => {
   const { id } = req.params;
   const { name, email, password } = req.body;
 
@@ -2358,7 +2358,7 @@ app.put("/api/users/:id", authenticateUser, async (req, res) => {
 
 // Mettre à jour la photo de profil de l'utilisateur
 app.put(
-  "/api/profilePicture",
+  "/profilePicture",
   authenticateUser,
   upload.single("file"),
   function (req, res) {
@@ -2394,7 +2394,7 @@ app.put(
 
 // GET /songs?search=love&sort=play_count&page=1&pageSize=10
 //GET /songs?artist=The%20Beatles&sort=title&page=1&pageSize=10
-app.get("/api/songs", (req, res) => {
+app.get("/songs", (req, res) => {
   const {
     page = 1,
     pageSize = 10,
@@ -2662,7 +2662,7 @@ app.get("/api/songs", (req, res) => {
 
 
 
-app.get("/api/users/songs", authenticateUser, (req, res) => {
+app.get("/users/songs", authenticateUser, (req, res) => {
   const {
     page = 1,
     pageSize = 10,
@@ -2922,7 +2922,7 @@ app.get("/api/users/songs", authenticateUser, (req, res) => {
     }
   );
 });
-app.get("/api/guest/songs", (req, res) => {
+app.get("/guest/songs", (req, res) => {
   const {
     page = 1,
     pageSize = 10,
@@ -3183,7 +3183,7 @@ app.get("/api/guest/songs", (req, res) => {
     }
   );
 });
-app.get("/api/exists/songs", (req, res) => {
+app.get("/exists/songs", (req, res) => {
   const songmid = req.query.songmid;
   connection.query(
     "SELECT * FROM songs WHERE songmid = ?",
@@ -3201,7 +3201,7 @@ app.get("/api/exists/songs", (req, res) => {
     }
   );
 });
-app.get("/api/songs/:id/lyrics", function (req, res) {
+app.get("/songs/:id/lyrics", function (req, res) {
   const songId = req.params.id;
   connection.query(
     "SELECT lyrics.lyrics as lyrics,lyrics.remaining,songs.bgtype,songs.particule, songs.styles, songs.background FROM lyrics,songs WHERE  songs.id = lyrics.song_id and  lyrics.song_id = ?",
@@ -3259,7 +3259,7 @@ app.get("/api/songs/:id/lyrics", function (req, res) {
   );
 });
 
-app.get("/api/youtube/search", async (req, res) => {
+app.get("/youtube/search", async (req, res) => {
   try {
     let search = await ytsr(string_to_slug(req.query.q), {
       // safeSearch: true,
@@ -3318,7 +3318,7 @@ app.get('/youtubex/streams/', async (req, res, next) => {
 });
 
 
-app.get('/api/youtube/streaming/v3', async (req, res, next) => {
+app.get('/youtube/streaming/v3', async (req, res, next) => {
   try {
     var ytUrl = 'https://www.youtube.com/watch?v=' + req.query.videoId;
     const info = await ytdl.getInfo(ytUrl);
@@ -3332,7 +3332,7 @@ app.get('/api/youtube/streaming/v3', async (req, res, next) => {
 });
 
 
-app.get("/api/youtube/streaming/v2/", async (req, res, next) => {
+app.get("/youtube/streaming/v2/", async (req, res, next) => {
   let data;
   try {
     data = await crawlYoutubeToMp3(
@@ -3346,7 +3346,7 @@ app.get("/api/youtube/streaming/v2/", async (req, res, next) => {
     url: data,
   });
 });
-app.get("/api/tags", (req, res) => {
+app.get("/tags", (req, res) => {
   try {
     const page = req.query.page ? parseInt(req.query.page) : 1;
     const limit = req.query.limit ? parseInt(req.query.limit) : 10;
@@ -3427,7 +3427,7 @@ app.get("/api/tags", (req, res) => {
   }
 });
 
-app.get("/api/search/tags", (req, res) => {
+app.get("/search/tags", (req, res) => {
   try {
     const input = req.query.q;
     const page = req.query.page ? parseInt(req.query.page) : 1;
@@ -3492,7 +3492,7 @@ app.get("/api/search/tags", (req, res) => {
   }
 });
 
-app.get("/api/popular/songs", (req, res) => {
+app.get("/popular/songs", (req, res) => {
   connection.query(
     "SELECT * FROM songs WHERE popularite >0 AND songs.status = 1 ORDER BY popularite DESC LIMIT 9",
     [],
@@ -3534,7 +3534,7 @@ app.get("/api/popular/songs", (req, res) => {
   );
 });
 // Endpoint pour incrémenter la popularité d'une musique
-app.post("/api/songs/popularity/:id", (req, res) => {
+app.post("/songs/popularity/:id", (req, res) => {
   const id = req.params.id;
   const sql = "UPDATE songs SET popularite = popularite + 1 WHERE id = ?";
   connection.query(sql, [id], (err, result) => {
@@ -3548,7 +3548,7 @@ app.post("/api/songs/popularity/:id", (req, res) => {
   });
 });
 
-app.get('/api/proxy-image', (req, res) => {
+app.get('/proxy-image', (req, res) => {
   const songmid = req.query.songmid;
   const imageUrl = `https://i.ytimg.com/vi/${songmid}/hqdefault.jpg`;
 
@@ -3582,7 +3582,7 @@ function isMusicDownloaded(videoId) {
   const filePath = path.join(__dirname, 'audios', videoId + '.mp3');
   return fs.existsSync(filePath);
 }
-app.get('/api/youtube/stream', (req, res) => {
+app.get('/youtube/stream', (req, res) => {
   const videoId = req.query.videoId;
 
   if (isMusicDownloaded(videoId)) {
@@ -3591,7 +3591,7 @@ app.get('/api/youtube/stream', (req, res) => {
     // Si la musique est déjà téléchargée, renvoyer l'URL existante
     //  chunkFile(req.protocol + "://" + req.get("host") + "/audios/" + videoId + '.mp3')
     res.json({
-      url: "http://93.127.162.190/api/audios/" + videoId + '.mp3'
+      url: "https://api.tiakalo.org/audios/" + videoId + '.mp3'
     });
   } else {
     // Si la musique n'est pas encore téléchargée, procéder au téléchargement
@@ -3604,7 +3604,7 @@ app.get('/api/youtube/stream', (req, res) => {
         error: "Une erreur s'est produite lors du téléchargement"
       }));
     y.on('finish', function (fileName) {
-      const downloadedFilePath = "http://93.127.162.190/api/audios/" + videoId + '.mp3';
+      const downloadedFilePath = "https://api.tiakalo.org/audios/" + videoId + '.mp3';
 
       // var stream = fs.createReadStream(downloadedFilePath, {bufferSize: 64 * 1024})
       //   stream.pipe(res);
@@ -3615,7 +3615,7 @@ app.get('/api/youtube/stream', (req, res) => {
 
   }
 });
-app.get('/api/comments', (req, res) => {
+app.get('/comments', (req, res) => {
   const targetId = parseInt(req.query.target);
   const page = req.query.page ? parseInt(req.query.page) : 1;
   const limit = req.query.limit ? parseInt(req.query.limit) : 10;
@@ -3629,7 +3629,7 @@ app.get('/api/comments', (req, res) => {
     res.json(results);
   });
 });
-app.post('/api/comments', authenticateUser, (req, res) => {
+app.post('/comments', authenticateUser, (req, res) => {
   if (!req.user.id) {
     return res.status(401).json({
       message: "Vous devez être connecté pour effectuer cette action.",
@@ -3655,7 +3655,7 @@ app.post('/api/comments', authenticateUser, (req, res) => {
   });
 });
 
-app.get('/api/comments/:id', (req, res) => {
+app.get('/comments/:id', (req, res) => {
   const commentId = req.params.id;
   connection.query('SELECT * FROM comment WHERE id = ?', [commentId], (err, results) => {
     if (err) {
@@ -3670,8 +3670,8 @@ app.get('/api/comments/:id', (req, res) => {
     res.json(results[0]);
   });
 });
-app.put('/api/comments/:id', authenticateUser, (req, res) => {
-
+app.put('/comments/:id', authenticateUser, (req, res) => {
+auten
   if (!req.user.id) {
     return res.status(401).json({
       message: "Vous devez être connecté pour effectuer cette action.",
@@ -3692,7 +3692,7 @@ app.put('/api/comments/:id', authenticateUser, (req, res) => {
   });
 });
 
-app.delete('/api/comments/:id', authenticateUser, (req, res) => {
+app.delete('/comments/:id', authenticateUser, (req, res) => {
 
   if (!req.user.id) {
     return res.status(401).json({
@@ -3709,7 +3709,7 @@ app.delete('/api/comments/:id', authenticateUser, (req, res) => {
     res.json({ message: 'Commentaire supprimé avec succès' });
   });
 });
-app.post('/api/notifications', authenticateUser, (req, res) => {
+app.post('/notifications', authenticateUser, (req, res) => {
   const { postId, commentId, replyId, type, from, isUndo } = req.body;
 
   let sql = 'SELECT * FROM notifications WHERE postId = ?';
