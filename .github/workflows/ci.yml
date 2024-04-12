@@ -26,4 +26,4 @@ jobs:
           port: 22  # If your SSH server uses a different port, add this line
           source: "dist/"
           target: '/var/www/tiakalo/api/'
-          strip_components: 1
+          overwrite: true
