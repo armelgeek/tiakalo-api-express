@@ -28,7 +28,7 @@ jobs:
           target: '/var/www/tiakalo/api/'
           overwrite: true
       - name: SSH to server
-        uses: appleboy/ssh-action@master
+        uses: appleboy/ssh-action@v0.1.4
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
@@ -36,7 +36,7 @@ jobs:
           passphrase: ${{ secrets.PASSPHRASE }}
           port: 22
           script: |
-              cd /var/www/tiakalo/api/ &&
+              cd /var/www/tiakalo/api/
               pm2 reload api
 
   
