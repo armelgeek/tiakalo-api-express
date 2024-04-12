@@ -28,7 +28,7 @@ jobs:
           target: '/var/www/tiakalo/api/'
           overwrite: true
       - name: SSH to server
-        uses: appleboy/ssh-action@v0.1.4
+        uses: appleboy/ssh-action@v0.1.10
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
