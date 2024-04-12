@@ -203,7 +203,7 @@ const authenticateUser = (req, res, next) => {
   // Vérifier que le token est valide
 
   jwt.verify(token, JWT_SECRET, (err, user) => {
-    if (err) return res.status(403).json({ message: "Token invalide" });
+    if (err) return res.status(403).json({ message: "Token invalide",token: token });
     req.user = user;
     next();
   });
