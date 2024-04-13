@@ -370,7 +370,7 @@ app.get("/artists", (req, res) => {
       function (err, rows) {
         if (err) {
           console.log(err);
-          res.status(500).send("Erreur lors de la récupération des chansons.");
+          res.status(500).send(err.message);
         } else {
           total = rows[0].total;
           totalPages = Math.ceil(total / pageSize);
@@ -380,7 +380,7 @@ app.get("/artists", (req, res) => {
           connection.query(query, params, function (err, result) {
             if (err) {
               // console.log("eror", err);
-              res.status(500).send("Erreur lors de la récupération des chansons.");
+              res.status(500).send(err.message);
             } else {
               res.status(200).json({
                 data: result,
@@ -2509,7 +2509,7 @@ app.get("/songs", (req, res) => {
     function (err, rows) {
       if (err) {
         console.log(err);
-        res.status(500).send("Erreur lors de la récupération des chansons.");
+        res.status(500).send(err.message);
       } else {
         total = rows[0].total;
         totalPages = Math.ceil(total / pageSize);
@@ -2519,7 +2519,7 @@ app.get("/songs", (req, res) => {
         connection.query(query, params, function (err, songsResult) {
           if (err) {
             // console.log("eror", err);
-            res.status(500).send("Erreur lors de la récupération des chansons.");
+            res.status(500).send(err.message);
           } else {
             songs = songsResult;
 
@@ -2775,7 +2775,7 @@ app.get("/users/songs", authenticateUser, (req, res) => {
     function (err, rows) {
       if (err) {
         console.log(err);
-        res.status(500).send("Erreur lors de la récupération des chansons.");
+        res.status(500).send(err.message);
       } else {
         total = rows[0].total;
         totalPages = Math.ceil(total / pageSize);
@@ -2785,7 +2785,7 @@ app.get("/users/songs", authenticateUser, (req, res) => {
         connection.query(query, params, function (err, songsResult) {
           if (err) {
             // console.log("eror", err);
-            res.status(500).send("Erreur lors de la récupération des chansons.");
+            res.status(500).send(err.message);
           } else {
             songs = songsResult;
 
@@ -2913,7 +2913,7 @@ app.get("/users/songs", authenticateUser, (req, res) => {
               })
               .catch((err) => {
                 console.log(err);
-                res.status(500).send("Erreur lors de la récupération des chansons.");
+                res.status(500).send(err.message);
               });
           }
         });
@@ -3036,7 +3036,7 @@ app.get("/guest/songs", (req, res) => {
     function (err, rows) {
       if (err) {
         console.log(err);
-        res.status(500).send("Erreur lors de la récupération des chansons.");
+        res.status(500).send(err.message);
       } else {
         total = rows[0].total;
         totalPages = Math.ceil(total / pageSize);
@@ -3046,7 +3046,7 @@ app.get("/guest/songs", (req, res) => {
         connection.query(query, params, function (err, songsResult) {
           if (err) {
             // console.log("eror", err);
-            res.status(500).send("Erreur lors de la récupération des chansons.");
+            res.status(500).send(err.message);
           } else {
             songs = songsResult;
 
