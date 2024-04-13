@@ -72,8 +72,8 @@ const upload = multer({ storage: storage });
 
 const connection = mysql.createConnection({
   host: "localhost",
-  user: "armel",
-  password: "@Callmewanes96",
+  user: "root",
+  password: "password",
   database:"tiakalo",
   port: 3306
 });
@@ -139,7 +139,7 @@ const checkIfSuspended = (req, res, next) => {
     (error, results, fields) => {
       if (error) {
         console.error(error);
-        res.status(500).json({ error: "Une erreur s'est produite" });
+        res.status(500).json({ error: error.message });
       } else if (results.length === 0) {
         res.status(401).json({ error: "Aucun utilisateur trouvé" });
       } else {
@@ -398,7 +398,7 @@ app.get("/artists", (req, res) => {
     console.error(error);
     res
       .status(500)
-      .send("Une erreur est survenue lors de la récupération des tags.");
+      .send(error.message);
   }
 });
 app.post("/songs", authenticateUser, (req, res) => {
@@ -1287,7 +1287,7 @@ app.get("/statistic/:id", (req, res) => {
     (error, results, fields) => {
       if (error) {
         console.error(error);
-        res.status(500).json({ error: "Une erreur s'est produite" });
+        res.status(500).json({ error: error.message });
       } else {
         // console.log("res", results);
         res.json(results[0]);
@@ -1304,7 +1304,7 @@ app.get("/me", authenticateUser, checkIfSuspended, (req, res) => {
     (error, results, fields) => {
       if (error) {
         console.error(error);
-        res.status(500).json({ error: "Une erreur s'est produite" });
+        res.status(500).json({ error: error.message });
       } else {
         // console.log("res", results);
         res.json(results[0]);
@@ -1475,7 +1475,7 @@ app.get("/profile/info/:id", (req, res) => {
     (error, results, fields) => {
       if (error) {
         console.error(error);
-        res.status(500).json({ error: "Une erreur s'est produite" });
+        res.status(500).json({ error: error.message });
       } else {
         // console.log("res", results);
         res.json(results[0]);
@@ -1660,7 +1660,7 @@ app.post("/user/:id/suspend", (req, res) => {
     (error, results, fields) => {
       if (error) {
         console.error(error);
-        res.status(500).json({ error: "Une erreur s'est produite" });
+        res.status(500).json({ error: error.message });
       } else if (results.affectedRows === 0) {
         res.status(404).json({ error: "Aucun utilisateur trouvé" });
       } else {
@@ -1738,7 +1738,7 @@ app.post("/register", (req, res) => {
     (error, results, fields) => {
       if (error) {
         console.error(error);
-        res.status(500).json({ message: "Une erreur s'est produite" });
+        res.status(500).json({ message: error.message });
       } else if (results.length > 0) {
         res
           .status(409)
@@ -1749,7 +1749,7 @@ app.post("/register", (req, res) => {
         bcrypt.hash(password, 10, (err, hash) => {
           if (err) {
             console.error(err);
-            res.status(500).json({ message: "Une erreur s'est produite", code: 500 });
+            res.status(500).json({ message: error.message, code: 500 });
           } else {
             const expirationDate = new Date();
             expirationDate.setMinutes(expirationDate.getMinutes() + 10);
@@ -1768,7 +1768,7 @@ app.post("/register", (req, res) => {
               (error, results, fields) => {
                 if (error) {
                   console.error(error);
-                  res.status(500).json({ message: "Une erreur s'est produite", code: 500 });
+                  res.status(500).json({ message: error.message, code: 500 });
                 } else {
                   const mailOptions = {
                     to: email,
@@ -1780,7 +1780,7 @@ app.post("/register", (req, res) => {
                       console.error(error);
                       res
                         .status(500)
-                        .json({ message: "Une erreur s'est produite", code: 500 });
+                        .json({ message: error.message, code: 500 });
                     } else {
                       res.status(200).json({
                         message: `Un email de vérification a été envoyé à l'adresse ${email}.`,
@@ -2647,7 +2647,7 @@ app.get("/songs", (req, res) => {
               })
               .catch((err) => {
                 console.log(err);
-                res.status(500).send("Erreur lors de la récupération des chansons.");
+                res.status(500).send(error.message);
               });
           }
         });
