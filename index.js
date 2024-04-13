@@ -72,8 +72,8 @@ const upload = multer({ storage: storage });
 
 const connection = mysql.createConnection({
   host: "localhost",
-  user: "root",
-  password: "password",
+  user: "armel",
+  password: "@Callmewanes96",
   database:"tiakalo",
   port: 3306
 });
