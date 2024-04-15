@@ -66,24 +66,16 @@ const storage = multer.diskStorage({
     });
   },
 });
+console.log('user',process.env.USER_NAME)
 const upload = multer({ storage: storage });
-
-const connection = mysql.createConnection({
-  host: process.env.HOST,
-  user: process.env.USER,
-  password: process.env.PASSWORD,
+const connection = mysql.createPool({
+  connectionLimit: 10,
+  user: process.env.USER_NAME,
+  password: process.env.USER_PASSWORD,
   database:process.env.DATABASE,
   port: 3306
 });
 
-connection.connect((err) => {
-  if (err) {
-   // console.log(`Error connecting to database: ${err}`);
-    return;
-  }
-
- // console.log('Connected to database successfully!');
-});
 const transporter = nodemailer.createTransport({
   service: process.env.SMTP_SERVICE,
   host: process.env.SMTP_HOST,
