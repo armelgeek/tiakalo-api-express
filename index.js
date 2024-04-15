@@ -86,12 +86,12 @@ connection.connect((err) => {
 });
 const transporter = nodemailer.createTransport({
   service: process.env.SMTP_SERVICE,
-  host: SMTP_HOST,
-  port: SMTP_PORT,
+  host: process.env.SMTP_HOST,
+  port: process.env.SMTP_PORT,
   secure: false,
   auth: {
-    user: SMTP_AUTH_USER,
-    pass: SMTP_AUTH_PASSWORD, 
+    user: process.env.SMTP_AUTH_USER,
+    pass: process.env.SMTP_AUTH_PASSWORD, 
   }
 });
 function string_to_slug(str) {
