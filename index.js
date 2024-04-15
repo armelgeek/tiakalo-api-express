@@ -1,5 +1,3 @@
-const JWT_SECRET="AmdrGauJ6RO8tpopgrvTjr6VYSW5oMG1dySkcwJoBDCZdkFmv1LyiZjRMjm6hUpc"
-const REFRESH_TOKEN_SECRET="W7AdwGW8qlgxDpu7SvK75MG6i20Kr9dCXhylemesPJtR6x5xTf9RVd2pytioXv09"
 const express = require("express");
 const bodyParser = require("body-parser");
 const mysql = require("mysql2");
@@ -71,10 +69,10 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 const connection = mysql.createConnection({
-  host: "localhost",
-  user: "armel",
-  password: "@Callmewanes96",
-  database:"tiakalo",
+  host: process.env.HOST,
+  user: process.env.USER,
+  password: process.env.PASSWORD,
+  database:process.env.DATABASE,
   port: 3306
 });
 
@@ -87,16 +85,14 @@ connection.connect((err) => {
  // console.log('Connected to database successfully!');
 });
 const transporter = nodemailer.createTransport({
-  host: "0.0.0.0", // votre serveur SMTP
-  port: 1025, // le port SMTP
-  secure: false, // true si le port est 465, false si le port est 587
+  service: process.env.SMTP_SERVICE,
+  host: SMTP_HOST,
+  port: SMTP_PORT,
+  secure: false,
   auth: {
-    user: "", // votre nom d'utilisateur SMTP
-    pass: "", // votre mot de passe SMTP
-  },
-  tls: {
-    rejectUnauthorized: false, // true si votre serveur SMTP utilise un certificat SSL/TLS valide, false sinon
-  },
+    user: SMTP_AUTH_USER,
+    pass: SMTP_AUTH_PASSWORD, 
+  }
 });
 function string_to_slug(str) {
   str = str.replace(/^\s+|\s+$/g, ""); // trim
@@ -202,7 +198,7 @@ const authenticateUser = (req, res, next) => {
     return res.status(401).json({ message: "Authorization header missing" });
   // Vérifier que le token est valide
 
-  jwt.verify(token, JWT_SECRET, (err, user) => {
+  jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
     if (err) return res.status(403).json({ message: "Token invalide",token: token });
     req.user = user;
     next();
@@ -1906,7 +1902,7 @@ app.post("/verify", (req, res) => {
                       username: user.name,
                       photo: user.photo,
                     },
-                    JWT_SECRET,
+                    process.env.JWT_SECRET,
                     { expiresIn: "10s" }
                   );
                   const refreshToken = jwt.sign(
@@ -1917,7 +1913,7 @@ app.post("/verify", (req, res) => {
                       username: user.name,
                       photo: user.photo,
                     },
-                    REFRESH_TOKEN_SECRET,
+                    process.env.REFRESH_TOKEN_SECRET,
                     { expiresIn: "7d" }
                   );
                   connection.query(
@@ -2093,7 +2089,7 @@ app.post("/login", (req, res) => {
                 username: user.name,
                 photo: user.photo,
               },
-              JWT_SECRET,
+              process.env.JWT_SECRET,
               { expiresIn: "10s" }
             );
             const refreshToken = jwt.sign(
@@ -2104,7 +2100,7 @@ app.post("/login", (req, res) => {
                 username: user.name,
                 photo: user.photo,
               },
-              REFRESH_TOKEN_SECRET,
+              process.env.REFRESH_TOKEN_SECRET,
               { expiresIn: "8d" }
             );
             connection.query(
@@ -2138,7 +2134,7 @@ app.post("/login", (req, res) => {
 
 app.post("/refresh-token", (req, res) => {
   const { refreshToken } = req.body;
-  jwt.verify(refreshToken, REFRESH_TOKEN_SECRET, (err, user) => {
+  jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, (err, user) => {
     if (err) {
       return res.sendStatus(403);
     }
@@ -2158,7 +2154,7 @@ app.post("/refresh-token", (req, res) => {
               username: user.username,
               photo: user.photo,
             },
-            JWT_SECRET,
+            process.env.JWT_SECRET,
             { expiresIn: "1d" }
           );
           res.status(200).json({ token });
