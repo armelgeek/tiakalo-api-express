@@ -66,13 +66,12 @@ const storage = multer.diskStorage({
     });
   },
 });
-console.log('user',process.env.USER_NAME)
 const upload = multer({ storage: storage });
 const connection = mysql.createPool({
   connectionLimit: 10,
   user: process.env.USER_NAME,
   password: process.env.USER_PASSWORD,
-  database:process.env.DATABASE,
+  database: process.env.DATABASE,
   port: 3306
 });
 
@@ -83,7 +82,7 @@ const transporter = nodemailer.createTransport({
   secure: false,
   auth: {
     user: process.env.SMTP_AUTH_USER,
-    pass: process.env.SMTP_AUTH_PASSWORD, 
+    pass: process.env.SMTP_AUTH_PASSWORD,
   }
 });
 function string_to_slug(str) {
@@ -191,7 +190,7 @@ const authenticateUser = (req, res, next) => {
   // Vérifier que le token est valide
 
   jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
-    if (err) return res.status(403).json({ message: "Token invalide",token: token });
+    if (err) return res.status(403).json({ message: "Token invalide", token: token });
     req.user = user;
     next();
   });
@@ -324,7 +323,7 @@ app.get("/artists", (req, res) => {
     }
 
     if (tags) {
-     // console.log("tags", tags);
+      // console.log("tags", tags);
       let tagList = tags.split(",");
       //console.log("tagsList", tagList);
       if (tagList.includes("Tous") || tagList.includes("tous")) {
@@ -404,7 +403,7 @@ app.post("/songs", authenticateUser, (req, res) => {
     particule: req.body.particule,
     status: req.body.status,
   };
-  console.log('song selected',song);
+  console.log('song selected', song);
   const lyrics = req.body.lyrics;
   const remaining = req.body.remaining;
   const artistNames = req.body.artist_names;
@@ -471,7 +470,7 @@ app.post("/songs", authenticateUser, (req, res) => {
                             throw error;
                           });
                         }
-                        const artistId = results.insertId; 
+                        const artistId = results.insertId;
                         artistIds.push(artistId);
                         const songArtist = {
                           song_id: songId,
@@ -522,10 +521,10 @@ app.post("/songs", authenticateUser, (req, res) => {
                                           throw error;
                                         });
                                       }
-                                     /**console.log(
-                                        'Link between artist and "tout" tag created successfully'
-                                      );
-                                       */ 
+                                      /**console.log(
+                                         'Link between artist and "tout" tag created successfully'
+                                       );
+                                        */
                                     }
                                   );
                                 }
@@ -837,7 +836,7 @@ app.put("/songs/:id", authenticateUser, (req, res, next) => {
     particule: req.body.particule,
     status: req.body.status,
   };
-  console.log('song selected',song);
+  console.log('song selected', song);
   const lyrics = req.body.lyrics;
   const remaining = req.body.remaining;
   const artistNames = req.body.artist_names;
@@ -1315,7 +1314,7 @@ app.put("/me", authenticateUser, (req, res) => {
         if ((name && name !== currentName) || (email && email !== currentEmail)) {
           const confirmationToken = randomUUID();
           const emailConfirmedExpiration = Date.now() + 10 * 60 * 1000;
-          const confirmationLink = `https://api.tiakalo.org/confirmation/${confirmationToken}`;
+          const confirmationLink = `${process.env.WEB_HOST_API}/confirmation/${confirmationToken}`;
           let updateFields = [];
           let updateParams = [];
           let updateQuery = "UPDATE users SET";
@@ -1792,7 +1791,7 @@ app.post("/verify", (req, res) => {
     [code],
     (error, results) => {
       if (error) {
-      //  console.error("error verification token", error);
+        //  console.error("error verification token", error);
         res.status(500).json({ error: "Une erreur s'est produite" });
       } else if (results.length === 0) {
         res.status(400).json({ message: "Code de vérification incorrect" });
@@ -1912,7 +1911,7 @@ app.post("/verify", (req, res) => {
                     "UPDATE users SET refresh_token = ? WHERE id = ?",
                     [refreshToken, user.id],
                     (error, results, fields) => {
-                   //   console.log("error refresh token", error);
+                      //   console.log("error refresh token", error);
                       if (error) res.status(500).send("Une erreur s'est produite");
                     }
                   );
@@ -2361,7 +2360,7 @@ app.put(
         .json({ message: "Vous devez télécharger une photo." });
     }
     const userId = req.user.id;
-    const photoUrl ="https://" + req.get("host") + "/" + req.file.path;
+    const photoUrl = "https://" + req.get("host") + "/" + req.file.path;
     const sql = "UPDATE users SET photo = ? WHERE id = ?";
     connection.query(sql, [photoUrl, userId], function (err, result) {
       if (err) {
@@ -3578,7 +3577,7 @@ app.get('/youtube/stream', (req, res) => {
     // Si la musique est déjà téléchargée, renvoyer l'URL existante
     //  chunkFile(req.protocol + "://" + req.get("host") + "/audios/" + videoId + '.mp3')
     res.json({
-      url: "https://api.tiakalo.org/audios/" + videoId + '.mp3'
+      url: `${process.env.WEB_HOST_API}/audios/` + videoId + '.mp3'
     });
   } else {
     // Si la musique n'est pas encore téléchargée, procéder au téléchargement
@@ -3591,7 +3590,7 @@ app.get('/youtube/stream', (req, res) => {
         error: "Une erreur s'est produite lors du téléchargement"
       }));
     y.on('finish', function (fileName) {
-      const downloadedFilePath = "https://api.tiakalo.org/audios/" + videoId + '.mp3';
+      const downloadedFilePath = `${process.env.WEB_HOST_API}/audios/` + videoId + '.wav';
 
       // var stream = fs.createReadStream(downloadedFilePath, {bufferSize: 64 * 1024})
       //   stream.pipe(res);
@@ -3658,7 +3657,7 @@ app.get('/comments/:id', (req, res) => {
   });
 });
 app.put('/comments/:id', authenticateUser, (req, res) => {
-auten
+  auten
   if (!req.user.id) {
     return res.status(401).json({
       message: "Vous devez être connecté pour effectuer cette action.",
