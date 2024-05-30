@@ -10,6 +10,7 @@ const path = require('path');
 const request = require('request');
 const app = express();
 const http = require("http");
+var load = require('audio-loader')
 const Ymp3 = require('./libs/streams/index');
 const server = http.createServer(app);
 const io = require("socket.io")(server, {
@@ -388,8 +389,9 @@ app.get("/artists", (req, res) => {
       .send(error.message);
   }
 });
-app.post("/songs", authenticateUser, (req, res) => {
+app.post("/songs", authenticateUser, async (req, res) => {
   const userId = req.user.id;
+  const connect = await connection.getConnection();
   const song = {
     title: req.body.title,
     img: req.body.img,
@@ -409,15 +411,15 @@ app.post("/songs", authenticateUser, (req, res) => {
   const artistNames = req.body.artist_names;
   const tagNames = req.body.tag_names;
   let artistIds = [];
-  connection.beginTransaction((err) => {
+  connect.beginTransaction((err) => {
     if (err) throw err;
 
-    connection.query(
+    connect.query(
       "INSERT INTO songs SET ?",
       song,
       (error, results, fields) => {
         if (error) {
-          return connection.rollback(() => {
+          return connect.rollback(() => {
             throw error;
           });
         }
@@ -429,12 +431,12 @@ app.post("/songs", authenticateUser, (req, res) => {
           remaining: remaining,
         };
 
-        connection.query(
+        connect.query(
           "INSERT INTO lyrics SET ?",
           songLyric,
           (error, results, fields) => {
             if (error) {
-              return connection.rollback(() => {
+              return connect.rollback(() => {
                 throw error;
               });
             }
@@ -445,12 +447,12 @@ app.post("/songs", authenticateUser, (req, res) => {
             for (let i = 0; i < artistNames.length; i++) {
               const artistName = artistNames[i];
 
-              connection.query(
+              connect.query(
                 "SELECT * FROM artists WHERE name = ?",
                 [artistName],
                 (error, results, fields) => {
                   if (error) {
-                    return connection.rollback(() => {
+                    return connect.rollback(() => {
                       throw error;
                     });
                   }
@@ -461,12 +463,12 @@ app.post("/songs", authenticateUser, (req, res) => {
                       name: artistName,
                     };
 
-                    connection.query(
+                    connect.query(
                       "INSERT INTO artists SET ?",
                       artist,
                       (error, results, fields) => {
                         if (error) {
-                          return connection.rollback(() => {
+                          return connect.rollback(() => {
                             throw error;
                           });
                         }
@@ -476,40 +478,40 @@ app.post("/songs", authenticateUser, (req, res) => {
                           song_id: songId,
                           artist_id: artistId,
                         };
-                        connection.query(
+                        connect.query(
                           "INSERT INTO song_artist SET ?",
                           songArtist,
                           (error, results, fields) => {
                             if (error) {
-                              return connection.rollback(() => {
+                              return connect.rollback(() => {
                                 throw error;
                               });
                             }
                           }
                         );
 
-                        connection.query(
+                        connect.query(
                           "SELECT id FROM tags WHERE name = ?",
                           ["tout"],
                           (error, results, fields) => {
                             if (error) {
-                              return connection.rollback(() => {
+                              return connect.rollback(() => {
                                 throw error;
                               });
                             }
 
                             const toutTagId = results[0].id;
-                            connection.query(
+                            connect.query(
                               "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
                               [artistId, toutTagId],
                               (error, results, fields) => {
                                 if (error) {
-                                  return connection.rollback(() => {
+                                  return connect.rollback(() => {
                                     throw error;
                                   });
                                 }
                                 if (results.length === 0) {
-                                  connection.query(
+                                  connect.query(
                                     "INSERT INTO artist_tag SET ?",
                                     {
                                       artist_id: artistId,
@@ -517,7 +519,7 @@ app.post("/songs", authenticateUser, (req, res) => {
                                     },
                                     (error, results, fields) => {
                                       if (error) {
-                                        return connection.rollback(() => {
+                                        return connect.rollback(() => {
                                           throw error;
                                         });
                                       }
@@ -542,12 +544,12 @@ app.post("/songs", authenticateUser, (req, res) => {
                       artist_id: artistId,
                     };
 
-                    connection.query(
+                    connect.query(
                       "INSERT INTO song_artist SET ?",
                       songArtist,
                       (error, results, fields) => {
                         if (error) {
-                          return connection.rollback(() => {
+                          return connect.rollback(() => {
                             throw error;
                           });
                         }
@@ -556,29 +558,29 @@ app.post("/songs", authenticateUser, (req, res) => {
 
                     // tags
 
-                    connection.query(
+                    connect.query(
                       "SELECT id FROM tags WHERE name = ?",
                       ["tout"],
                       (error, results, fields) => {
                         if (error) {
-                          return connection.rollback(() => {
+                          return connect.rollback(() => {
                             throw error;
                           });
                         }
 
                         const toutTagId = results[0].id;
 
-                        connection.query(
+                        connect.query(
                           "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
                           [artistId, toutTagId],
                           (error, results, fields) => {
                             if (error) {
-                              return connection.rollback(() => {
+                              return connect.rollback(() => {
                                 throw error;
                               });
                             }
                             if (results.length === 0) {
-                              connection.query(
+                              connect.query(
                                 "INSERT INTO artist_tag SET ?",
                                 {
                                   artist_id: artistId,
@@ -586,7 +588,7 @@ app.post("/songs", authenticateUser, (req, res) => {
                                 },
                                 (error, results, fields) => {
                                   if (error) {
-                                    return connection.rollback(() => {
+                                    return connect.rollback(() => {
                                       throw error;
                                     });
                                   }
@@ -605,12 +607,12 @@ app.post("/songs", authenticateUser, (req, res) => {
                 }
               );
             }
-            /**connection.query(
+            /**connect.query(
               "SELECT * FROM tags WHERE name = ?",
               ["tout"],
               (error, results, fields) => {
                 if (error) {
-                  return connection.rollback(() => {
+                  return connect.rollback(() => {
                     throw error;
                   });
                 }
@@ -620,12 +622,12 @@ app.post("/songs", authenticateUser, (req, res) => {
                   const tag = {
                     name: "tout",
                   };
-                  connection.query(
+                  connect.query(
                     "INSERT INTO tags SET ?",
                     tag,
                     (error, results, fields) => {
                       if (error) {
-                        return connection.rollback(() => {
+                        return connect.rollback(() => {
                           throw error;
                         });
                       }
@@ -635,12 +637,12 @@ app.post("/songs", authenticateUser, (req, res) => {
                 }
               }
             );**/
-            connection.query(
+            connect.query(
               "SELECT id FROM tags WHERE name = ?",
               ["tout"],
               (error, results, fields) => {
                 if (error) {
-                  return connection.rollback(() => {
+                  return connect.rollback(() => {
                     throw error;
                   });
                 }
@@ -652,12 +654,12 @@ app.post("/songs", authenticateUser, (req, res) => {
                   tag_id: toutTagId,
                 };
 
-                connection.query(
+                connect.query(
                   "INSERT INTO song_tag SET ?",
                   songTag,
                   (error, results, fields) => {
                     if (error) {
-                      return connection.rollback(() => {
+                      return connect.rollback(() => {
                         throw error;
                       });
                     }
@@ -673,12 +675,12 @@ app.post("/songs", authenticateUser, (req, res) => {
             for (let i = 0; i < tagNames.length; i++) {
               const tagName = tagNames[i];
 
-              connection.query(
+              connect.query(
                 "SELECT * FROM tags WHERE name = ?",
                 [tagName],
                 (error, results, fields) => {
                   if (error) {
-                    return connection.rollback(() => {
+                    return connect.rollback(() => {
                       throw error;
                     });
                   }
@@ -688,12 +690,12 @@ app.post("/songs", authenticateUser, (req, res) => {
                     const tag = {
                       name: tagName,
                     };
-                    connection.query(
+                    connect.query(
                       "INSERT INTO tags SET ?",
                       tag,
                       (error, results, fields) => {
                         if (error) {
-                          return connection.rollback(() => {
+                          return connect.rollback(() => {
                             throw error;
                           });
                         }
@@ -705,29 +707,29 @@ app.post("/songs", authenticateUser, (req, res) => {
                           tag_id: tagId,
                         };
 
-                        connection.query(
+                        connect.query(
                           "INSERT INTO song_tag SET ?",
                           songTag,
                           (error, results, fields) => {
                             if (error) {
-                              return connection.rollback(() => {
+                              return connect.rollback(() => {
                                 throw error;
                               });
                             }
                           }
                         );
                         for (let a = 0; a < artistIds.length; a++) {
-                          connection.query(
+                          connect.query(
                             "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
                             [artistIds[a], tagId],
                             (error, results, fields) => {
                               if (error) {
-                                return connection.rollback(() => {
+                                return connect.rollback(() => {
                                   throw error;
                                 });
                               }
                               if (results.length === 0) {
-                                connection.query(
+                                connect.query(
                                   "INSERT INTO artist_tag SET ?",
                                   {
                                     artist_id: artistIds[a],
@@ -735,7 +737,7 @@ app.post("/songs", authenticateUser, (req, res) => {
                                   },
                                   (error, results, fields) => {
                                     if (error) {
-                                      return connection.rollback(() => {
+                                      return connect.rollback(() => {
                                         throw error;
                                       });
                                     }
@@ -756,29 +758,29 @@ app.post("/songs", authenticateUser, (req, res) => {
                       tag_id: tagId,
                     };
 
-                    connection.query(
+                    connect.query(
                       "INSERT INTO song_tag SET ?",
                       songTag,
                       (error, results, fields) => {
                         if (error) {
-                          return connection.rollback(() => {
+                          return connect.rollback(() => {
                             throw error;
                           });
                         }
                       }
                     );
                     for (let a = 0; a < artistIds.length; a++) {
-                      connection.query(
+                      connect.query(
                         "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
                         [artistIds[a], tagId],
                         (error, results, fields) => {
                           if (error) {
-                            return connection.rollback(() => {
+                            return connect.rollback(() => {
                               throw error;
                             });
                           }
                           if (results.length === 0) {
-                            connection.query(
+                            connect.query(
                               "INSERT INTO artist_tag SET ?",
                               {
                                 artist_id: artistIds[a],
@@ -786,7 +788,7 @@ app.post("/songs", authenticateUser, (req, res) => {
                               },
                               (error, results, fields) => {
                                 if (error) {
-                                  return connection.rollback(() => {
+                                  return connect.rollback(() => {
                                     throw error;
                                   });
                                 }
@@ -801,9 +803,9 @@ app.post("/songs", authenticateUser, (req, res) => {
               );
             }
 
-            connection.commit((err) => {
+            connect.commit((err) => {
               if (err) {
-                return connection.rollback(() => {
+                return connect.rollback(() => {
                   throw err;
                 });
               }
@@ -3296,13 +3298,16 @@ app.get('/youtubex/streams/', async (req, res, next) => {
     const buffer = Buffer.from(base64Data, 'base64');
     const arrayBuffer = buffer.buffer;
     res.json(Buffer.from(arrayBuffer));
+    
   } catch (err) {
     next(err);
     return;
   }
 
 });
-
+app.get('/servir',async(req,res,next)=> {
+  
+})
 
 app.get('/youtube/streaming/v3', async (req, res, next) => {
   try {
@@ -3568,16 +3573,15 @@ function isMusicDownloaded(videoId) {
   const filePath = path.join(__dirname, 'audios', videoId + '.mp3');
   return fs.existsSync(filePath);
 }
-app.get('/youtube/stream', (req, res) => {
+app.get('/youtube/stream', async (req, res) => {
   const videoId = req.query.videoId;
 
   if (isMusicDownloaded(videoId)) {
-    //var stream = fs.createReadStream(req.protocol + "://" + req.get("host") + "/audios/" + videoId + '.mp3', {bufferSize: 64 * 1024})
-    // stream.pipe(res);
-    // Si la musique est déjà téléchargée, renvoyer l'URL existante
-    //  chunkFile(req.protocol + "://" + req.get("host") + "/audios/" + videoId + '.mp3')
+    let url = `${process.env.WEB_HOST_API}/audios/` + videoId + '.mp3';
+    //let buffer = await load(url);
     res.json({
-      url: `${process.env.WEB_HOST_API}/audios/` + videoId + '.mp3'
+      //buffer: buffer,
+      url: url
     });
   } else {
     // Si la musique n'est pas encore téléchargée, procéder au téléchargement
@@ -3589,12 +3593,12 @@ app.get('/youtube/stream', (req, res) => {
       .catch(e => res.json({
         error: "Une erreur s'est produite lors du téléchargement"
       }));
-    y.on('finish', function (fileName) {
-      const downloadedFilePath = `${process.env.WEB_HOST_API}/audios/` + videoId + '.wav';
-
-      // var stream = fs.createReadStream(downloadedFilePath, {bufferSize: 64 * 1024})
-      //   stream.pipe(res);
+    y.on('finish',async function (fileName) {
+      const downloadedFilePath = `${process.env.WEB_HOST_API}/audios/` + videoId + '.mp3';
+      let buffer = await load(downloadedFilePath);
+    
       res.json({
+        buffer: buffer,
         url: downloadedFilePath
       });
     })
