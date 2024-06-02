@@ -18,7 +18,7 @@ const io = require("socket.io")(server, {
     origin: "*",
   },
 });
-const jsdiff = require("diff");
+const util = require('util');
 const nodemailer = require("nodemailer");
 const cors = require("cors");
 const multer = require("multer");
@@ -26,8 +26,11 @@ require("dotenv").config();
 const crypto = require("crypto");
 const puppeteer = require("puppeteer");
 const { randomUUID } = require("crypto");
+const exec = util.promisify(require('child_process').exec);
+const dest = path.join(__dirname, 'audios/chunks');
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 const BLOCKED_DURATION_SECONDS = 30;
+
 const notificationTypes = {
   COMMENT_MY_POST: 1,
   REPLY_MY_COMMENT: 2
@@ -3569,42 +3572,90 @@ app.get('/proxy-image', (req, res) => {
   });
 });
 
+
 function isMusicDownloaded(videoId) {
-  const filePath = path.join(__dirname, 'audios', videoId + '.mp3');
-  return fs.existsSync(filePath);
+  const audioPath = path.join(__dirname, 'audios', `${videoId}.mp3`);
+  return fs.existsSync(audioPath);
+}
+
+function isHLSAvailable(videoId) {
+  const hlsPath = path.join(__dirname, 'audios', 'chunks', videoId, `${videoId}.m3u8`);
+  return fs.existsSync(hlsPath);
+}
+async function transformToHLS(audioPath, videoId) {
+  const dest = path.join(__dirname, 'audios', 'chunks', videoId);
+  if (!fs.existsSync(dest)) {
+    fs.mkdirSync(dest, { recursive: true });
+  }
+
+  const cmd = `ffmpeg -i "${audioPath}" -profile:v baseline -level 3.0 -s 640x360 -start_number 0 -hls_time 10 -hls_list_size 0 -f hls "${dest}/${videoId}.m3u8"`;
+  
+  try {
+    const { stdout, stderr } = await exec(cmd);
+    if (stdout) console.log(stdout);
+    if (stderr) console.error(stderr);
+  } catch (error) {
+    console.error('Error during HLS transformation:', error);
+    throw error;
+  }
 }
 app.get('/youtube/stream', async (req, res) => {
   const videoId = req.query.videoId;
+  const audioPath = path.join(__dirname, 'audios', `${videoId}.mp3`);
 
   if (isMusicDownloaded(videoId)) {
-    let url = `${process.env.WEB_HOST_API}/audios/` + videoId + '.mp3';
-    //let buffer = await load(url);
-    res.json({
-      //buffer: buffer,
-      url: url
-    });
-  } else {
-    // Si la musique n'est pas encore téléchargée, procéder au téléchargement
-    const y = new Ymp3();
-    y.Download('https://www.youtube.com/watch?v=' + videoId)
-      .then(videoInfo => {
-
-      })
-      .catch(e => res.json({
-        error: "Une erreur s'est produite lors du téléchargement"
-      }));
-    y.on('finish',async function (fileName) {
-      const downloadedFilePath = `${process.env.WEB_HOST_API}/audios/` + videoId + '.mp3';
-      let buffer = await load(downloadedFilePath);
-    
+    if (isHLSAvailable(videoId)) {
       res.json({
-        buffer: buffer,
-        url: downloadedFilePath
+        url: `${process.env.WEB_HOST_API}/audios/chunks/${videoId}/${videoId}.m3u8`
       });
-    })
+    } else {
+      try {
+        await transformToHLS(audioPath, videoId);
+        res.json({
+          url: `${process.env.WEB_HOST_API}/audios/chunks/${videoId}/${videoId}.m3u8`
+        });
+      } catch (error) {
+        res.json({
+          error: "Une erreur s'est produite lors de la transformation en HLS"
+        });
+      }
+    }
+  } else {
+    const y = new Ymp3();
+    y.Download(`https://www.youtube.com/watch?v=${videoId}`)
+      .then(async () => {
+        try {
+          await transformToHLS(audioPath, videoId);
+          res.json({
+            url: `${process.env.WEB_HOST_API}/audios/chunks/${videoId}/${videoId}.m3u8`
+          });
+        } catch (error) {
+          res.json({
+            error: "Une erreur s'est produite lors de la transformation en HLS"
+          });
+        }
+      })
+      .catch(() => {
+        res.json({
+          error: "Une erreur s'est produite lors du téléchargement"
+        });
+      });
 
+    y.on('finish', async function (fileName) {
+      try {
+        await transformToHLS(fileName, videoId);
+        res.json({
+          url: `${process.env.WEB_HOST_API}/audios/chunks/${videoId}/${videoId}.m3u8`
+        });
+      } catch (error) {
+        res.json({
+          error: "Une erreur s'est produite lors de la transformation en HLS"
+        });
+      }
+    });
   }
 });
+
 app.get('/comments', (req, res) => {
   const targetId = parseInt(req.query.target);
   const page = req.query.page ? parseInt(req.query.page) : 1;
