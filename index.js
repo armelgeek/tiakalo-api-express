@@ -394,7 +394,6 @@ app.get("/artists", (req, res) => {
 });
 app.post("/songs", authenticateUser, async (req, res) => {
   const userId = req.user.id;
-  const connect = await connection.getConnection();
   const song = {
     title: req.body.title,
     img: req.body.img,
@@ -408,424 +407,88 @@ app.post("/songs", authenticateUser, async (req, res) => {
     particule: req.body.particule,
     status: req.body.status,
   };
-  console.log('song selected', song);
+
   const lyrics = req.body.lyrics;
   const remaining = req.body.remaining;
   const artistNames = req.body.artist_names;
   const tagNames = req.body.tag_names;
   let artistIds = [];
-  connect.beginTransaction((err) => {
-    if (err) throw err;
 
-    connect.query(
-      "INSERT INTO songs SET ?",
-      song,
-      (error, results, fields) => {
-        if (error) {
-          return connect.rollback(() => {
-            throw error;
-          });
-        }
+  let connect;
+  try {
+    connect = await connection.getConnection();
+    await connect.beginTransaction();
 
-        const songId = results.insertId;
-        const songLyric = {
-          song_id: songId,
-          lyrics: lyrics,
-          remaining: remaining,
-        };
+    const [songResult] = await connect.query("INSERT INTO songs SET ?", song);
+    const songId = songResult.insertId;
 
-        connect.query(
-          "INSERT INTO lyrics SET ?",
-          songLyric,
-          (error, results, fields) => {
-            if (error) {
-              return connect.rollback(() => {
-                throw error;
-              });
-            }
+    const songLyric = {
+      song_id: songId,
+      lyrics: lyrics,
+      remaining: remaining,
+    };
 
-            const lyricId = results.insertId;
+    await connect.query("INSERT INTO lyrics SET ?", songLyric);
 
-            // Boucle pour insérer chaque artiste collaborateur dans la table song_artist
-            for (let i = 0; i < artistNames.length; i++) {
-              const artistName = artistNames[i];
-
-              connect.query(
-                "SELECT * FROM artists WHERE name = ?",
-                [artistName],
-                (error, results, fields) => {
-                  if (error) {
-                    return connect.rollback(() => {
-                      throw error;
-                    });
-                  }
-
-                  if (results.length === 0) {
-                    // si l'artiste n'existe pas, l'ajouter à la base de données
-                    const artist = {
-                      name: artistName,
-                    };
-
-                    connect.query(
-                      "INSERT INTO artists SET ?",
-                      artist,
-                      (error, results, fields) => {
-                        if (error) {
-                          return connect.rollback(() => {
-                            throw error;
-                          });
-                        }
-                        const artistId = results.insertId;
-                        artistIds.push(artistId);
-                        const songArtist = {
-                          song_id: songId,
-                          artist_id: artistId,
-                        };
-                        connect.query(
-                          "INSERT INTO song_artist SET ?",
-                          songArtist,
-                          (error, results, fields) => {
-                            if (error) {
-                              return connect.rollback(() => {
-                                throw error;
-                              });
-                            }
-                          }
-                        );
-
-                        connect.query(
-                          "SELECT id FROM tags WHERE name = ?",
-                          ["tout"],
-                          (error, results, fields) => {
-                            if (error) {
-                              return connect.rollback(() => {
-                                throw error;
-                              });
-                            }
-
-                            const toutTagId = results[0].id;
-                            connect.query(
-                              "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
-                              [artistId, toutTagId],
-                              (error, results, fields) => {
-                                if (error) {
-                                  return connect.rollback(() => {
-                                    throw error;
-                                  });
-                                }
-                                if (results.length === 0) {
-                                  connect.query(
-                                    "INSERT INTO artist_tag SET ?",
-                                    {
-                                      artist_id: artistId,
-                                      tag_id: toutTagId,
-                                    },
-                                    (error, results, fields) => {
-                                      if (error) {
-                                        return connect.rollback(() => {
-                                          throw error;
-                                        });
-                                      }
-                                      /**console.log(
-                                         'Link between artist and "tout" tag created successfully'
-                                       );
-                                        */
-                                    }
-                                  );
-                                }
-                              }
-                            );
-                          }
-                        );
-                      }
-                    );
-                  } else {
-                    const artistId = results[0].id;
-                    artistIds.push(artistId);
-                    const songArtist = {
-                      song_id: songId,
-                      artist_id: artistId,
-                    };
-
-                    connect.query(
-                      "INSERT INTO song_artist SET ?",
-                      songArtist,
-                      (error, results, fields) => {
-                        if (error) {
-                          return connect.rollback(() => {
-                            throw error;
-                          });
-                        }
-                      }
-                    );
-
-                    // tags
-
-                    connect.query(
-                      "SELECT id FROM tags WHERE name = ?",
-                      ["tout"],
-                      (error, results, fields) => {
-                        if (error) {
-                          return connect.rollback(() => {
-                            throw error;
-                          });
-                        }
-
-                        const toutTagId = results[0].id;
-
-                        connect.query(
-                          "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
-                          [artistId, toutTagId],
-                          (error, results, fields) => {
-                            if (error) {
-                              return connect.rollback(() => {
-                                throw error;
-                              });
-                            }
-                            if (results.length === 0) {
-                              connect.query(
-                                "INSERT INTO artist_tag SET ?",
-                                {
-                                  artist_id: artistId,
-                                  tag_id: toutTagId,
-                                },
-                                (error, results, fields) => {
-                                  if (error) {
-                                    return connect.rollback(() => {
-                                      throw error;
-                                    });
-                                  }
-                                  /**console.log(
-                                    'Link between artist and "tout" tag created successfully'
-                                  );
-                                  **/
-                                }
-                              );
-                            }
-                          }
-                        );
-                      }
-                    );
-                  }
-                }
-              );
-            }
-            /**connect.query(
-              "SELECT * FROM tags WHERE name = ?",
-              ["tout"],
-              (error, results, fields) => {
-                if (error) {
-                  return connect.rollback(() => {
-                    throw error;
-                  });
-                }
-
-                if (results.length === 0) {
-                  // si le tag n'existe pas, l'ajouter à la base de données
-                  const tag = {
-                    name: "tout",
-                  };
-                  connect.query(
-                    "INSERT INTO tags SET ?",
-                    tag,
-                    (error, results, fields) => {
-                      if (error) {
-                        return connect.rollback(() => {
-                          throw error;
-                        });
-                      }
-                      console.log('Tag "tout" created successfully');
-                    }
-                  );
-                }
-              }
-            );**/
-            connect.query(
-              "SELECT id FROM tags WHERE name = ?",
-              ["tout"],
-              (error, results, fields) => {
-                if (error) {
-                  return connect.rollback(() => {
-                    throw error;
-                  });
-                }
-
-                const toutTagId = results[0].id;
-
-                const songTag = {
-                  song_id: songId,
-                  tag_id: toutTagId,
-                };
-
-                connect.query(
-                  "INSERT INTO song_tag SET ?",
-                  songTag,
-                  (error, results, fields) => {
-                    if (error) {
-                      return connect.rollback(() => {
-                        throw error;
-                      });
-                    }
-                    /**console.log(
-                      'Link between song and "tout" tag created successfully'
-                    );**/
-                  }
-                );
-              }
-            );
-
-            // Boucle pour insérer chaque tag dans la table song_tag
-            for (let i = 0; i < tagNames.length; i++) {
-              const tagName = tagNames[i];
-
-              connect.query(
-                "SELECT * FROM tags WHERE name = ?",
-                [tagName],
-                (error, results, fields) => {
-                  if (error) {
-                    return connect.rollback(() => {
-                      throw error;
-                    });
-                  }
-
-                  if (results.length === 0) {
-                    // si le tag n'existe pas, l'ajouter à la base de données
-                    const tag = {
-                      name: tagName,
-                    };
-                    connect.query(
-                      "INSERT INTO tags SET ?",
-                      tag,
-                      (error, results, fields) => {
-                        if (error) {
-                          return connect.rollback(() => {
-                            throw error;
-                          });
-                        }
-
-                        const tagId = results.insertId; // récupérer l'ID du tag inséré
-
-                        const songTag = {
-                          song_id: songId,
-                          tag_id: tagId,
-                        };
-
-                        connect.query(
-                          "INSERT INTO song_tag SET ?",
-                          songTag,
-                          (error, results, fields) => {
-                            if (error) {
-                              return connect.rollback(() => {
-                                throw error;
-                              });
-                            }
-                          }
-                        );
-                        for (let a = 0; a < artistIds.length; a++) {
-                          connect.query(
-                            "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
-                            [artistIds[a], tagId],
-                            (error, results, fields) => {
-                              if (error) {
-                                return connect.rollback(() => {
-                                  throw error;
-                                });
-                              }
-                              if (results.length === 0) {
-                                connect.query(
-                                  "INSERT INTO artist_tag SET ?",
-                                  {
-                                    artist_id: artistIds[a],
-                                    tag_id: tagId,
-                                  },
-                                  (error, results, fields) => {
-                                    if (error) {
-                                      return connect.rollback(() => {
-                                        throw error;
-                                      });
-                                    }
-                                  }
-                                );
-                              }
-                            }
-                          );
-                        }
-                      }
-                    );
-                  } else {
-                    // si le tag existe, ajouter le lien avec le morceau
-                    const tagId = results[0].id;
-
-                    const songTag = {
-                      song_id: songId,
-                      tag_id: tagId,
-                    };
-
-                    connect.query(
-                      "INSERT INTO song_tag SET ?",
-                      songTag,
-                      (error, results, fields) => {
-                        if (error) {
-                          return connect.rollback(() => {
-                            throw error;
-                          });
-                        }
-                      }
-                    );
-                    for (let a = 0; a < artistIds.length; a++) {
-                      connect.query(
-                        "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
-                        [artistIds[a], tagId],
-                        (error, results, fields) => {
-                          if (error) {
-                            return connect.rollback(() => {
-                              throw error;
-                            });
-                          }
-                          if (results.length === 0) {
-                            connect.query(
-                              "INSERT INTO artist_tag SET ?",
-                              {
-                                artist_id: artistIds[a],
-                                tag_id: tagId,
-                              },
-                              (error, results, fields) => {
-                                if (error) {
-                                  return connect.rollback(() => {
-                                    throw error;
-                                  });
-                                }
-                              }
-                            );
-                          }
-                        }
-                      );
-                    }
-                  }
-                }
-              );
-            }
-
-            connect.commit((err) => {
-              if (err) {
-                return connect.rollback(() => {
-                  throw err;
-                });
-              }
-
-              //console.log("Song created successfully");
-              res.status(201).json({
-                message: "Chanson créée avec succès",
-              });
-            });
-          }
-        );
+    for (const artistName of artistNames) {
+      const [artistResult] = await connect.query("SELECT * FROM artists WHERE name = ?", [artistName]);
+      let artistId;
+      if (artistResult.length === 0) {
+        const [newArtistResult] = await connect.query("INSERT INTO artists SET ?", { name: artistName });
+        artistId = newArtistResult.insertId;
+      } else {
+        artistId = artistResult[0].id;
       }
-    );
-  });
+      artistIds.push(artistId);
+      await connect.query("INSERT INTO song_artist SET ?", { song_id: songId, artist_id: artistId });
+
+      const [toutTagResult] = await connect.query("SELECT id FROM tags WHERE name = ?", ["tout"]);
+      const toutTagId = toutTagResult[0].id;
+
+      const [artistTagResult] = await connect.query("SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?", [artistId, toutTagId]);
+      if (artistTagResult.length === 0) {
+        await connect.query("INSERT INTO artist_tag SET ?", { artist_id: artistId, tag_id: toutTagId });
+      }
+    }
+
+    const [toutTagResult] = await connect.query("SELECT id FROM tags WHERE name = ?", ["tout"]);
+    const toutTagId = toutTagResult[0].id;
+    await connect.query("INSERT INTO song_tag SET ?", { song_id: songId, tag_id: toutTagId });
+
+    for (const tagName of tagNames) {
+      const [tagResult] = await connect.query("SELECT * FROM tags WHERE name = ?", [tagName]);
+      let tagId;
+      if (tagResult.length === 0) {
+        const [newTagResult] = await connect.query("INSERT INTO tags SET ?", { name: tagName });
+        tagId = newTagResult.insertId;
+      } else {
+        tagId = tagResult[0].id;
+      }
+      await connect.query("INSERT INTO song_tag SET ?", { song_id: songId, tag_id: tagId });
+
+      for (const artistId of artistIds) {
+        const [artistTagResult] = await connect.query("SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?", [artistId, tagId]);
+        if (artistTagResult.length === 0) {
+          await connect.query("INSERT INTO artist_tag SET ?", { artist_id: artistId, tag_id: tagId });
+        }
+      }
+    }
+
+    await connect.commit();
+    res.status(201).json({ message: "Chanson créée avec succès" });
+  } catch (error) {
+    if (connect) {
+      await connect.rollback();
+    }
+    res.status(500).json({ message: "Erreur lors de la création de la chanson", error });
+  } finally {
+    if (connect) {
+      connect.release();
+    }
+  }
 });
 
-app.put("/songs/:id", authenticateUser, (req, res, next) => {
+app.put("/songs/:id", authenticateUser, async (req, res, next) => {
   const songId = req.params.id;
   const userId = req.user.id;
   const song = {
@@ -841,307 +504,78 @@ app.put("/songs/:id", authenticateUser, (req, res, next) => {
     particule: req.body.particule,
     status: req.body.status,
   };
-  console.log('song selected', song);
   const lyrics = req.body.lyrics;
   const remaining = req.body.remaining;
   const artistNames = req.body.artist_names;
   const tagNames = req.body.tag_names;
   let artistIds = [];
-  connection.beginTransaction((err) => {
-    if (err) return next(err);
 
-    connection.query(
-      "UPDATE songs SET ? WHERE id = ?",
-      [song, songId],
-      (error, results, fields) => {
-        if (error) return connection.rollback(() => next(error));
+  let connect;
+  try {
+    connect = await connection.getConnection();
+    await connect.beginTransaction();
 
-        connection.query(
-          "UPDATE lyrics SET ? WHERE song_id = ?",
-          [{ lyrics, remaining }, songId],
-          (error, results, fields) => {
-            if (error) return connection.rollback(() => next(error));
+    await connect.query("UPDATE songs SET ? WHERE id = ?", [song, songId]);
+    await connect.query("UPDATE lyrics SET ? WHERE song_id = ?", [{ lyrics, remaining }, songId]);
+    await connect.query("DELETE FROM song_artist WHERE song_id = ?", [songId]);
 
-            connection.query(
-              "DELETE FROM song_artist WHERE song_id = ?",
-              songId,
-              (error, results, fields) => {
-                if (error) return connection.rollback(() => next(error));
-
-                // Boucle pour insérer chaque artiste collaborateur dans la table song_artist
-                const insertArtistPromises = artistNames.map((artistName) => {
-                  return new Promise((resolve, reject) => {
-                    connection.query(
-                      "SELECT id FROM artists WHERE name = ?",
-                      artistName,
-                      (error, results, fields) => {
-                        if (error) {
-                          reject(error);
-                        } else {
-                          let artistId;
-                          if (results.length === 0) {
-                            // L'artiste n'existe pas dans la table, donc l'insérer
-                            connection.query(
-                              "INSERT INTO artists SET ?",
-                              { name: artistName },
-                              (error, results, fields) => {
-                                if (error) {
-                                  reject(error);
-                                } else {
-                                  artistId = results.insertId;
-                                  resolve();
-                                }
-                              }
-                            );
-                          } else {
-                            // L'artiste existe déjà dans la table
-                            artistId = results[0].id;
-                            resolve();
-                          }
-
-                          // Si l'artiste a été inséré ou existe déjà, l'ajouter à la table song_artist
-                          if (artistId !== undefined) {
-                            connection.query(
-                              "INSERT INTO song_artist SET ?",
-                              { song_id: songId, artist_id: artistId },
-                              (error, results, fields) => {
-                                if (error) {
-                                  reject(error);
-                                } else {
-                                  resolve();
-                                }
-                              }
-                            );
-                          }
-                          artistIds.push(artistId);
-                        }
-                      }
-                    );
-                  });
-                });
-
-                Promise.all(insertArtistPromises)
-                  .then(() => {
-                    connection.query(
-                      "SELECT id FROM tags WHERE name = ?",
-                      "tout",
-                      (error, results, fields) => {
-                        if (error) {
-                          return connection.rollback(() => next(error));
-                        }
-
-                        let toutTagId;
-                        if (results.length === 0) {
-                          connection.query(
-                            "INSERT INTO tags SET ?",
-                            { name: "tout" },
-                            (error, results, fields) => {
-                              if (error) {
-                                return connection.rollback(() => next(error));
-                              }
-                              toutTagId = results.insertId;
-
-                              // Insérer le tag "tout" dans la table song_tag pour cette musique
-                              connection.query(
-                                "INSERT INTO song_tag SET ?",
-                                { song_id: songId, tag_id: toutTagId },
-                                (error, results, fields) => {
-                                  if (error) {
-                                    return connection.rollback(() =>
-                                      next(error)
-                                    );
-                                  }
-                                }
-                              );
-                              for (let a = 0; a < artistIds.length; a++) {
-                                connection.query(
-                                  "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
-                                  [artistIds[a], toutTagId],
-                                  (error, results, fields) => {
-                                    if (error) {
-                                      return connection.rollback(() =>
-                                        next(error)
-                                      );
-                                    }
-                                    if (results.length === 0) {
-                                      connection.query(
-                                        "INSERT INTO artist_tag SET ?",
-                                        {
-                                          artist_id: artistIds[a],
-                                          tag_id: toutTagId,
-                                        },
-                                        (error, results, fields) => {
-                                          if (error) {
-                                            return connection.rollback(() =>
-                                              next(error)
-                                            );
-                                          }
-                                        }
-                                      );
-                                    }
-                                  }
-                                );
-                              }
-                            }
-                          );
-                        } else {
-                          toutTagId = results[0]["id"];
-                          return new Promise((resolve, reject) => {
-                            // Vérifier si le tag "tout" existe dans les tabs
-                            connection.query(
-                              "SELECT * FROM song_tag WHERE song_id = ? AND tag_id = ?",
-                              [songId, toutTagId],
-                              (error, results, fields) => {
-                                if (error) {
-                                  return connection.rollback(() =>
-                                    reject(error)
-                                  );
-                                } else {
-                                  resolve();
-                                }
-
-                                if (results.length === 0) {
-                                  // Insérer le tag "tout" dans la table song_tag pour cette musique
-                                  connection.query(
-                                    "INSERT INTO song_tag SET ?",
-                                    { song_id: songId, tag_id: toutTagId },
-                                    (error, results, fields) => {
-                                      if (error) {
-                                        return connection.rollback(() =>
-                                          reject(error)
-                                        );
-                                      } else {
-                                        resolve();
-                                      }
-                                    }
-                                  );
-                                }
-                              }
-                            );
-                            console.log("no name", artistIds);
-                            for (let a = 0; a < artistIds.length; a++) {
-                              connection.query(
-                                "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
-                                [artistIds[a], toutTagId],
-                                (error, results, fields) => {
-                                  if (error) {
-                                    return connection.rollback(() =>
-                                      reject(error)
-                                    );
-                                  } else {
-                                    resolve();
-                                  }
-                                  if (results.length === 0) {
-                                    connection.query(
-                                      "INSERT INTO artist_tag SET ?",
-                                      {
-                                        artist_id: artistIds[a],
-                                        tag_id: toutTagId,
-                                      },
-                                      (error, results, fields) => {
-                                        if (error) {
-                                          return connection.rollback(() =>
-                                            reject(error)
-                                          );
-                                        } else {
-                                          resolve();
-                                        }
-                                      }
-                                    );
-                                  }
-                                }
-                              );
-                            }
-                          });
-                        }
-                      }
-                    );
-
-                    // Boucle pour insérer chaque tag dans la table song_tag
-                    const insertTagPromises = tagNames.map((tagName) => {
-                      return new Promise((resolve, reject) => {
-                        connection.query(
-                          "INSERT INTO tags SET ? ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)",
-                          { name: tagName },
-                          (error, results, fields) => {
-                            if (error) {
-                              reject(error);
-                            } else {
-                              const tagId =
-                                results.insertId || results.updateId;
-                              connection.query(
-                                "INSERT IGNORE INTO song_tag SET ?",
-                                { song_id: songId, tag_id: tagId },
-                                (error, results, fields) => {
-                                  if (error) {
-                                    reject(error);
-                                  } else {
-                                    resolve();
-                                  }
-                                }
-                              );
-                              for (let a = 0; a < artistIds.length; a++) {
-                                connection.query(
-                                  "SELECT * FROM artist_tag WHERE artist_id = ? AND tag_id = ?",
-                                  [artistIds[a], tagId],
-                                  (error, results, fields) => {
-                                    if (error) {
-                                      return connection.rollback(() =>
-                                        reject(error)
-                                      );
-                                    } else {
-                                      resolve();
-                                    }
-                                    if (results.length === 0) {
-                                      connection.query(
-                                        "INSERT INTO artist_tag SET ?",
-                                        {
-                                          artist_id: artistIds[a],
-                                          tag_id: tagId,
-                                        },
-                                        (error, results, fields) => {
-                                          if (error) {
-                                            return connection.rollback(() =>
-                                              reject(error)
-                                            );
-                                          } else {
-                                            resolve();
-                                          }
-                                        }
-                                      );
-                                    }
-                                  }
-                                );
-                              }
-                            }
-                          }
-                        );
-                      });
-                    });
-
-                    Promise.all(insertTagPromises)
-                      .then(() => {
-                        connection.commit((error) => {
-                          if (error) {
-                            return connection.rollback(() => next(error));
-                          }
-                          res.sendStatus(200);
-                        });
-                      })
-                      .catch((error) => {
-                        connection.rollback(() => next(error));
-                      });
-                  })
-                  .catch((error) => {
-                    connection.rollback(() => next(error));
-                  });
-              }
-            );
-          }
-        );
+    // Insert or update artists
+    for (const artistName of artistNames) {
+      let [results] = await connect.query("SELECT id FROM artists WHERE name = ?", [artistName]);
+      let artistId;
+      if (results.length === 0) {
+        let [insertResult] = await connect.query("INSERT INTO artists SET ?", { name: artistName });
+        artistId = insertResult.insertId;
+      } else {
+        artistId = results[0].id;
       }
-    );
-  });
+      artistIds.push(artistId);
+      await connect.query("INSERT INTO song_artist SET ?", { song_id: songId, artist_id: artistId });
+    }
+
+    let [toutTagResult] = await connect.query("SELECT id FROM tags WHERE name = ?", ["tout"]);
+    let toutTagId;
+    if (toutTagResult.length === 0) {
+      let [newTagResult] = await connect.query("INSERT INTO tags SET ?", { name: "tout" });
+      toutTagId = newTagResult.insertId;
+    } else {
+      toutTagId = toutTagResult[0].id;
+    }
+    await connect.query("INSERT INTO song_tag SET ? ON DUPLICATE KEY UPDATE tag_id = tag_id", { song_id: songId, tag_id: toutTagId });
+
+    for (const artistId of artistIds) {
+      await connect.query("INSERT INTO artist_tag SET ? ON DUPLICATE KEY UPDATE tag_id = tag_id", { artist_id: artistId, tag_id: toutTagId });
+    }
+
+    // Insert or update tags
+    for (const tagName of tagNames) {
+      let [tagResult] = await connect.query("SELECT id FROM tags WHERE name = ?", [tagName]);
+      let tagId;
+      if (tagResult.length === 0) {
+        let [newTagResult] = await connect.query("INSERT INTO tags SET ?", { name: tagName });
+        tagId = newTagResult.insertId;
+      } else {
+        tagId = tagResult[0].id;
+      }
+      await connect.query("INSERT INTO song_tag SET ? ON DUPLICATE KEY UPDATE tag_id = tag_id", { song_id: songId, tag_id: tagId });
+
+      for (const artistId of artistIds) {
+        await connect.query("INSERT INTO artist_tag SET ? ON DUPLICATE KEY UPDATE tag_id = tag_id", { artist_id: artistId, tag_id: tagId });
+      }
+    }
+
+    await connect.commit();
+    res.sendStatus(200);
+  } catch (error) {
+    if (connect) {
+      await connect.rollback();
+    }
+    next(error);
+  } finally {
+    if (connect) {
+      connect.release();
+    }
+  }
 });
 
 app.get("/songs/:id", (req, res) => {
@@ -1167,8 +601,6 @@ app.get("/songs/:id", (req, res) => {
         if (err) {
           return res.status(500).send(err.message);
         }
-
-        // Récupérer la liste des artistes correspondant à l'ID de la chanson
         connection.query(
           "SELECT artists.* FROM artists JOIN song_artist ON artists.id = song_artist.artist_id WHERE song_artist.song_id = ?",
           songId,
@@ -1176,8 +608,6 @@ app.get("/songs/:id", (req, res) => {
             if (err) {
               return res.status(500).send(err.message);
             }
-
-            // Récupérer la liste des tags correspondant à l'ID de la chanson
             connection.query(
               'SELECT tags.* FROM tags JOIN song_tag ON tags.id = song_tag.tag_id WHERE song_tag.song_id = ? AND tags.name != "tout"',
               songId,
@@ -1185,8 +615,6 @@ app.get("/songs/:id", (req, res) => {
                 if (err) {
                   return res.status(500).send(err.message);
                 }
-
-                // Renvoyer la chanson, les paroles, la liste d'artistes et la liste de tags sous forme d'objet
                 const lrc = lyrics[0];
                 const response = {
                   ...song,
@@ -3822,8 +3250,15 @@ function updateNotification(notificationId) {
       }
     }
   });
+  
 }
-
+  // Endpoint pour le webhook
+    app.post('/webhook', (req, res) => {
+      const data = req.body;
+      console.log('Webhook reçu avec les données :', data);
+      // Ici, vous pouvez traiter les données reçues comme vous le souhaitez
+      res.status(200).send('Webhook reçu avec succès');
+    });
 server.listen(8100, () => {
   console.log("Le serveur écoute sur le port 8100");
 });
