@@ -3051,18 +3051,6 @@ app.get('/youtube/stream', async (req, res) => {
   } else {
     const y = new Ymp3();
     y.Download(`https://www.youtube.com/watch?v=${videoId}`)
-      .then(async () => {
-        try {
-          await transformToHLS(audioPath, videoId);
-          res.json({
-            url: `${process.env.WEB_HOST_API}/audios/chunks/${videoId}/${videoId}.m3u8`
-          });
-        } catch (error) {
-          res.json({
-            error: "Une erreur s'est produite lors de la transformation en HLS"
-          });
-        }
-      })
       .catch(() => {
         res.json({
           error: "Une erreur s'est produite lors du téléchargement"
