@@ -3261,7 +3261,7 @@ async function transformInstrumentalToHLS(audioPath, videoId) {
   }
 }
 
-app.get('/webhook', async (req, res) => {
+app.post('/webhook', async (req, res) => {
   try {
       const data = req.query;
       console.log('Webhook reçu avec les données :', data);
