@@ -416,9 +416,8 @@ app.post("/songs", authenticateUser, async (req, res) => {
 
   let connect;
   try {
-    connect = await connection.getConnection();
-    await connect.beginTransaction();
-
+    connect = await connection.promise().getConnection();
+   
     const [songResult] = await connect.query("INSERT INTO songs SET ?", song);
     const songId = songResult.insertId;
 
@@ -512,9 +511,8 @@ app.put("/songs/:id", authenticateUser, async (req, res, next) => {
 
   let connect;
   try {
-    connect = await connection.getConnection();
-    await connect.beginTransaction();
-
+    connect = await connection.promise().getConnection();
+   
     await connect.query("UPDATE songs SET ? WHERE id = ?", [song, songId]);
     await connect.query("UPDATE lyrics SET ? WHERE song_id = ?", [{ lyrics, remaining }, songId]);
     await connect.query("DELETE FROM song_artist WHERE song_id = ?", [songId]);
@@ -3240,13 +3238,90 @@ function updateNotification(notificationId) {
   });
   
 }
-  // Endpoint pour le webhook
-    app.post('/webhook', (req, res) => {
-      const data = req.body;
+
+function isInstrumentalHLSAvailable(videoId) {
+  const hlsPath = path.join(__dirname, 'audios','instrumentals', 'chunks', videoId, `${videoId}.m3u8`);
+  return fs.existsSync(hlsPath);
+}
+async function transformInstrumentalToHLS(audioPath, videoId) {
+  const dest = path.join(__dirname, 'audios','instrumentals', 'chunks', videoId);
+  if (!fs.existsSync(dest)) {
+    fs.mkdirSync(dest, { recursive: true });
+  }
+
+  const cmd = `ffmpeg -i "${audioPath}" -profile:v baseline -level 3.0 -s 640x360 -start_number 0 -hls_time 10 -hls_list_size 0 -f hls "${dest}/${videoId}.m3u8"`;
+  
+  try {
+    const { stdout, stderr } = await exec(cmd);
+    if (stdout) console.log(stdout);
+    if (stderr) console.error(stderr);
+  } catch (error) {
+    console.error('Error during Instrumental HLS transformation:', error);
+    throw error;
+  }
+}
+
+app.get('/webhook', async (req, res) => {
+  try {
+      const data = req.query;
       console.log('Webhook reçu avec les données :', data);
-      // Ici, vous pouvez traiter les données reçues comme vous le souhaitez
-      res.status(200).send('Webhook reçu avec succès');
-    });
+      const fileId = data.name;
+
+      if (!fileId) {
+          return res.status(400).send('fileId manquant dans la requête');
+      }
+
+      const directoryPath = path.join(__dirname, 'audios', 'instrumentals');
+      const fileIdRegex = new RegExp(fileId);
+      const files = await fs.promises.readdir(directoryPath);
+
+      const oldFileName = files.find(file => fileIdRegex.test(file));
+      if (!oldFileName) {
+          return res.status(404).send('Fichier non trouvé');
+      }
+
+      const oldFilePath = path.join(directoryPath, oldFileName);
+      const newFileName = `${fileId}.mp3`;
+      const newFilePath = path.join(directoryPath, newFileName);
+
+      await fs.promises.rename(oldFilePath, newFilePath);
+
+      if (!isInstrumentalHLSAvailable(fileId)) {
+          await transformInstrumentalToHLS(newFilePath, fileId);
+      }
+      const results = await new Promise((resolve, reject) => {
+          connection.query('SELECT instrumental_generated FROM audios WHERE audio_name = ?', [fileId], (error, results) => {
+              if (error) {
+                  console.error('Error querying database:', error);
+                  reject(error);
+                  return;
+              }
+              resolve(results);
+          });
+      });
+
+      if (results.length > 0 && results[0].instrumental_generated) {
+          res.status(200).send('Instrumental already generated and webhook sent');
+      } else {
+          await new Promise((resolve, reject) => {
+              connection.query('INSERT INTO audios (audio_name, instrumental_generated) VALUES (?, true) ON DUPLICATE KEY UPDATE instrumental_generated = true', 
+              [fileId, true], (err) => {
+                  if (err) {
+                      console.error('Error updating database:', err);
+                      reject(err);
+                      return;
+                  }
+                  resolve();
+              });
+          });
+          res.status(200).send('Instrumental generated and webhook sent');
+      }
+  } catch (error) {
+      console.error('Une erreur s\'est produite:', error);
+      res.status(500).send('Internal Server Error');
+  }
+});
+
 server.listen(8100, () => {
   console.log("Le serveur écoute sur le port 8100");
 });
