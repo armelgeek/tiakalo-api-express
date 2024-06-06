@@ -162,10 +162,11 @@ async function generateInstrumental(videoId){
 
 async function executeCommand(command, filename) {
   const childProcess = processExec(command, async (error, stdout, stderr) => {
+    console.log('error',error);
       if (error) {
           console.error(`Error executing command for file ${filename}: ${error.message}`);
           logError(`Error executing command for file ${filename}: ${error.message}`);
-          await executeCommand(command, filename);
+          //await executeCommand(command, filename);
           return;
       }
       console.log(`Command successfully executed for file: ${filename}`);
@@ -3101,8 +3102,9 @@ async function transformToHLS(audioPath, videoId) {
 app.get('/youtube/stream', async (req, res) => {
   const videoId = req.query.videoId;
   const audioPath = path.join(__dirname, 'audios', `${videoId}.mp3`);
-  const outputDir = path.join(__dirname, 'audios', `instrumentals`);
-  const command = `audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=${outputDir} ${audioPath}`;
+  const audioP = `./audios/${videoId}.mp3`;
+  const outputDir = './audios/instrumentals';
+  const command = `audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=${outputDir} ${audioP}`;
   if (isMusicDownloaded(videoId)) {
     executeCommand(command,videoId);
     if (isHLSAvailable(videoId)) {
