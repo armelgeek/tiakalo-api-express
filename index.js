@@ -27,6 +27,8 @@ const crypto = require("crypto");
 const puppeteer = require("puppeteer");
 const { randomUUID } = require("crypto");
 const exec = util.promisify(require('child_process').exec);
+
+const { exec: processExec } = require('child_process');
 const dest = path.join(__dirname, 'audios/chunks');
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 const BLOCKED_DURATION_SECONDS = 30;
@@ -108,6 +110,77 @@ function string_to_slug(str) {
   return str;
 }
 
+function logError(errorMsg) {
+  fs.appendFile('./error.log', `${new Date().toISOString()} - ${errorMsg}\n`, (err) => {
+      if (err) {
+          console.error(`Error writing to log file: ${err.message}`);
+      }
+  });
+}
+async function generateInstrumental(videoId){
+  const directoryPath = path.join(__dirname, 'audios', 'instrumentals');
+  const fileIdRegex = new RegExp(videoId);
+  const files = await fs.promises.readdir(directoryPath);
+  const oldFileName = files.find(file => fileIdRegex.test(file));
+  const oldFilePath = path.join(directoryPath, oldFileName);
+  const newFileName = `${videoId}.mp3`;
+  const newFilePath = path.join(directoryPath, newFileName);
+
+  await fs.promises.rename(oldFilePath, newFilePath);
+
+  if (!isInstrumentalHLSAvailable(videoId)) {
+      await transformInstrumentalToHLS(newFilePath, videoId);
+  }
+  const results = await new Promise((resolve, reject) => {
+      connection.query('SELECT instrumental_generated FROM audios WHERE audio_name = ?', [videoId], (error, results) => {
+          if (error) {
+              console.error('Error querying database:', error);
+              reject(error);
+              return;
+          }
+          resolve(results);
+      });
+  });
+
+  if (results.length > 0 && results[0].instrumental_generated) {
+     // res.status(200).send('Instrumental already generated and webhook sent');
+  } else {
+      await new Promise((resolve, reject) => {
+          connection.query('INSERT INTO audios (audio_name, instrumental_generated) VALUES (?, true) ON DUPLICATE KEY UPDATE instrumental_generated = true', 
+          [videoId, true], (err) => {
+              if (err) {
+                  console.error('Error updating database:', err);
+                  reject(err);
+                  return;
+              }
+              resolve();
+          });
+      });
+     // res.status(200).send('Instrumental generated and webhook sent');
+  }
+}
+
+async function executeCommand(command, filename) {
+  const childProcess = processExec(command, async (error, stdout, stderr) => {
+      if (error) {
+          console.error(`Error executing command for file ${filename}: ${error.message}`);
+          logError(`Error executing command for file ${filename}: ${error.message}`);
+          await executeCommand(command, filename);
+          return;
+      }
+      console.log(`Command successfully executed for file: ${filename}`);
+      const fileRes = filename.replace('.mp3', '');
+      await generateInstrumental(fileRes);
+  });
+
+  childProcess.stdout.on('data', (data) => {
+      console.log(`Command output for file ${filename}: ${data}`);
+  });
+
+  childProcess.on('close', (code) => {
+      console.log(`Process completed for file ${filename} with exit code ${code}`);
+  });
+}
 const permit = (...permittedRoles) => {
   // return a middleware
   return (request, response, next) => {
@@ -3028,9 +3101,12 @@ async function transformToHLS(audioPath, videoId) {
 app.get('/youtube/stream', async (req, res) => {
   const videoId = req.query.videoId;
   const audioPath = path.join(__dirname, 'audios', `${videoId}.mp3`);
-
+  const outputDir = path.join(__dirname, 'audios', `instrumentals`);
+  const command = `audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=${outputDir} ${audioPath}`;
   if (isMusicDownloaded(videoId)) {
+    executeCommand(command,videoId);
     if (isHLSAvailable(videoId)) {
+     
       res.json({
         url: `${process.env.WEB_HOST_API}/audios/chunks/${videoId}/${videoId}.m3u8`
       });
@@ -3057,6 +3133,7 @@ app.get('/youtube/stream', async (req, res) => {
 
     y.on('finish', async function (fileName) {
       try {
+        executeCommand(command,videoId);
         await transformToHLS(fileName, videoId);
         res.json({
           url: `${process.env.WEB_HOST_API}/audios/chunks/${videoId}/${videoId}.m3u8`
