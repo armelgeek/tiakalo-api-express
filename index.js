@@ -3099,12 +3099,31 @@ async function transformToHLS(audioPath, videoId) {
     throw error;
   }
 }
+async function isInstrumentalGenerated(videoId) {
+  const results = await new Promise((resolve, reject) => {
+    connection.query('SELECT instrumental_generated FROM audios WHERE audio_name = ?', [videoId], (error, results) => {
+        if (error) {
+            console.error('Error querying database:', error);
+            reject(error);
+            return;
+        }
+        resolve(results);
+    });
+});
+return results.length > 0 && results[0].instrumental_generated;
+}
 app.get('/youtube/stream', async (req, res) => {
   const videoId = req.query.videoId;
   const audioPath = path.join(__dirname, 'audios', `${videoId}.mp3`);
   const audioP = `./audios/${videoId}.mp3`;
   const outputDir = './audios/instrumentals';
   const command = `audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=${outputDir} ${audioP}`;
+  if (await isInstrumentalGenerated(videoId)) {
+    res.json({
+      url: `${process.env.WEB_HOST_API}/audios/instrumentals/chunks/${videoId}/${videoId}.m3u8`
+    });
+    return;
+  }
   if (isMusicDownloaded(videoId)) {
     if (isHLSAvailable(videoId)) {
      
