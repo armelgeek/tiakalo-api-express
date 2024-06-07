@@ -3106,7 +3106,6 @@ app.get('/youtube/stream', async (req, res) => {
   const outputDir = './audios/instrumentals';
   const command = `audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=${outputDir} ${audioP}`;
   if (isMusicDownloaded(videoId)) {
-    executeCommand(command,videoId);
     if (isHLSAvailable(videoId)) {
      
       res.json({
@@ -3135,7 +3134,6 @@ app.get('/youtube/stream', async (req, res) => {
 
     y.on('finish', async function (fileName) {
       try {
-        executeCommand(command,videoId);
         await transformToHLS(fileName, videoId);
         res.json({
           url: `${process.env.WEB_HOST_API}/audios/chunks/${videoId}/${videoId}.m3u8`
@@ -3342,7 +3340,7 @@ async function transformInstrumentalToHLS(audioPath, videoId) {
 
 app.post('/webhook', async (req, res) => {
   try {
-      const data = req.query;
+      const data = req.body;
       console.log('Webhook reçu avec les données :', data);
       const fileId = data.name;
 
