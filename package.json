@@ -37,7 +37,7 @@
     "stream": "^0.0.2",
     "supertest": "^6.3.3",
     "ymp3d": "^1.0.5",
-    "ytdl-core": "npm:@distube/ytdl-core@^4.11.9"
+    "ytdl-core": "npm:@distube/ytdl-core@^4.13.5"
   },
   "devDependencies": {
     "@vercel/ncc": "latest",
