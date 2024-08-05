@@ -8,6 +8,7 @@ const jwt = require("jsonwebtoken");
 const fs = require('fs');
 const path = require('path');
 const request = require('request');
+const { Readable } = require('stream');
 const app = express();
 const http = require("http");
 var load = require('audio-loader')
@@ -109,6 +110,26 @@ function string_to_slug(str) {
 
   return str;
 }
+function xor_encrypt(res,videoId) {
+  let buff = fs.readFileSync(`./audios/${videoId}.mp3`)
+
+  let key = buff[buff.length-1]
+
+  buff = buff.map(x => x ^ key).map(x => ~x)
+
+  buff[buff.length-1] = key
+
+  let readStream = Readable.from(buff)
+  res.setHeader('Content-Type', 'application/octet-stream');
+  res.setHeader('Content-Length', buff.length);
+
+  // send stream to client
+  readStream.pipe(res)
+
+  readStream.on('end', () => {
+    res.status(200).send()
+  })
+}
 
 function logError(errorMsg) {
   fs.appendFile('./error.log', `${new Date().toISOString()} - ${errorMsg}\n`, (err) => {
@@ -146,7 +167,7 @@ async function generateInstrumental(videoId){
      // res.status(200).send('Instrumental already generated and webhook sent');
   } else {
       await new Promise((resolve, reject) => {
-          connection.query('INSERT INTO audios (audio_name, instrumental_generated) VALUES (?, true) ON DUPLICATE KEY UPDATE instrumental_generated = true', 
+          connection.query('INSERT INTO audios (audio_name, instrumental_generated) VALUES (?, true) ON DUPLICATE KEY UPDATE instrumental_generated = true',
           [videoId, true], (err) => {
               if (err) {
                   console.error('Error updating database:', err);
@@ -491,7 +512,7 @@ app.post("/songs", authenticateUser, async (req, res) => {
   let connect;
   try {
     connect = await connection.promise().getConnection();
-   
+
     const [songResult] = await connect.query("INSERT INTO songs SET ?", song);
     const songId = songResult.insertId;
 
@@ -586,7 +607,7 @@ app.put("/songs/:id", authenticateUser, async (req, res, next) => {
   let connect;
   try {
     connect = await connection.promise().getConnection();
-   
+
     await connect.query("UPDATE songs SET ? WHERE id = ?", [song, songId]);
     await connect.query("UPDATE lyrics SET ? WHERE song_id = ?", [{ lyrics, remaining }, songId]);
     await connect.query("DELETE FROM song_artist WHERE song_id = ?", [songId]);
@@ -2801,7 +2822,7 @@ app.get('/youtubex/streams/', async (req, res, next) => {
     const buffer = Buffer.from(base64Data, 'base64');
     const arrayBuffer = buffer.buffer;
     res.json(Buffer.from(arrayBuffer));
-    
+
   } catch (err) {
     next(err);
     return;
@@ -2809,7 +2830,7 @@ app.get('/youtubex/streams/', async (req, res, next) => {
 
 });
 app.get('/servir',async(req,res,next)=> {
-  
+
 })
 
 app.get('/youtube/streaming/v3', async (req, res, next) => {
@@ -3089,7 +3110,7 @@ async function transformToHLS(audioPath, videoId) {
   }
 
   const cmd = `ffmpeg -i "${audioPath}" -profile:v baseline -level 3.0 -s 640x360 -start_number 0 -hls_time 10 -hls_list_size 0 -f hls "${dest}/${videoId}.m3u8"`;
-  
+
   try {
     const { stdout, stderr } = await exec(cmd);
     if (stdout) console.log(stdout);
@@ -3114,49 +3135,58 @@ return results.length > 0 && results[0].instrumental_generated;
 }
 app.get('/youtube/stream', async (req, res) => {
   const videoId = req.query.videoId;
+  const isEditor =  !!req.query.isEditor || false;
   const audioPath = path.join(__dirname, 'audios', `${videoId}.mp3`);
   const audioP = `./audios/${videoId}.mp3`;
   const outputDir = './audios/instrumentals';
-  const command = `audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=${outputDir} ${audioP}`;
-  if (await isInstrumentalGenerated(videoId)) {
+
+  if (!isEditor && await isInstrumentalGenerated(videoId)) {
     res.json({
       url: `${process.env.WEB_HOST_API}/audios/instrumentals/chunks/${videoId}/${videoId}.m3u8`
     });
     return;
   }
+
   if (isMusicDownloaded(videoId)) {
-    if (isHLSAvailable(videoId)) {
-     
-      res.json({
-        url: `${process.env.WEB_HOST_API}/audios/chunks/${videoId}/${videoId}.m3u8`
-      });
-    } else {
-      try {
-        await transformToHLS(audioPath, videoId);
+    if(isEditor){
+      xor_encrypt(res, videoId);
+    }else{
+      if (isHLSAvailable(videoId)) {
         res.json({
           url: `${process.env.WEB_HOST_API}/audios/chunks/${videoId}/${videoId}.m3u8`
         });
-      } catch (error) {
-        res.json({
-          error: "Une erreur s'est produite lors de la transformation en HLS"
-        });
+      } else {
+        try {
+          await transformToHLS(audioPath, videoId);
+          res.json({
+            url: `${process.env.WEB_HOST_API}/audios/chunks/${videoId}/${videoId}.m3u8`
+          });
+        } catch (error) {
+          res.json({
+            error: "Une erreur s'est produite lors de la transformation en HLS"
+          });
+        }
       }
     }
   } else {
     const y = new Ymp3();
     y.Download(`https://www.youtube.com/watch?v=${videoId}`)
-      .catch(() => {
-        res.json({
-          error: "Une erreur s'est produite lors du téléchargement"
+        .catch(() => {
+          res.json({
+            error: "Une erreur s'est produite lors du téléchargement"
+          });
         });
-      });
 
     y.on('finish', async function (fileName) {
       try {
         await transformToHLS(fileName, videoId);
-        res.json({
-          url: `${process.env.WEB_HOST_API}/audios/chunks/${videoId}/${videoId}.m3u8`
-        });
+        if(isEditor){
+          xor_encrypt(res, videoId);
+        }else{
+          res.json({
+            url: `${process.env.WEB_HOST_API}/audios/chunks/${videoId}/${videoId}.m3u8`
+          });
+        }
       } catch (error) {
         res.json({
           error: "Une erreur s'est produite lors de la transformation en HLS"
@@ -3165,7 +3195,6 @@ app.get('/youtube/stream', async (req, res) => {
     });
   }
 });
-
 app.get('/comments', (req, res) => {
   const targetId = parseInt(req.query.target);
   const page = req.query.page ? parseInt(req.query.page) : 1;
@@ -3332,7 +3361,7 @@ function updateNotification(notificationId) {
       }
     }
   });
-  
+
 }
 
 function isInstrumentalHLSAvailable(videoId) {
@@ -3346,7 +3375,7 @@ async function transformInstrumentalToHLS(audioPath, videoId) {
   }
 
   const cmd = `ffmpeg -i "${audioPath}" -profile:v baseline -level 3.0 -s 640x360 -start_number 0 -hls_time 10 -hls_list_size 0 -f hls "${dest}/${videoId}.m3u8"`;
-  
+
   try {
     const { stdout, stderr } = await exec(cmd);
     if (stdout) console.log(stdout);
@@ -3400,7 +3429,7 @@ app.post('/webhook', async (req, res) => {
           res.status(200).send('Instrumental already generated and webhook sent');
       } else {
           await new Promise((resolve, reject) => {
-              connection.query('INSERT INTO audios (audio_name, instrumental_generated) VALUES (?, true) ON DUPLICATE KEY UPDATE instrumental_generated = true', 
+              connection.query('INSERT INTO audios (audio_name, instrumental_generated) VALUES (?, true) ON DUPLICATE KEY UPDATE instrumental_generated = true',
               [fileId, true], (err) => {
                   if (err) {
                       console.error('Error updating database:', err);
@@ -3417,6 +3446,90 @@ app.post('/webhook', async (req, res) => {
       res.status(500).send('Internal Server Error');
   }
 });
+
+async function acquireLock() {
+    const [results] = connection.query('SELECT * FROM process_lock WHERE id = 1 FOR UPDATE', []);
+
+    if (results.length === 0) {
+      await connection.query(`INSERT INTO process_lock (is_locked, locked_at) VALUES (1, NOW())`);
+      return true;
+    } else if (!results[0].is_locked) {
+        await connection.query(`UPDATE process_lock SET is_locked = 1, locked_at = NOW() WHERE id = 1`);
+        return true;
+    }
+    return false;
+};
+async function releaseLock() {
+  await connection.query(`UPDATE process_lock SET is_locked = 0, locked_at = NULL WHERE id = 1`);
+}
+
+app.post('/add-to-cron', async (req, res) => {
+  const { songmid } = req.body;
+  try {
+    await new Promise((resolve, reject) => {
+      connection.query("INSERT INTO cron (songmid,  nbAttempt, status, createAt) VALUES (?, 0, 'pending', NOW())",
+       [songmid], (err) => {
+         if (err) {
+             console.error('Error updating database:', err);
+             reject(err);
+             return;
+         }
+         resolve();
+     })
+   });
+      res.status(200).send(`${songmid} ajouté dans le cron`);
+  } catch (err) {
+      res.status(500).send(`une erreur s'est produite lors de l'ajout de ${songmid} dans le cron`);
+  }
+});
+
+
+app.get("/audio", function (req, res) {
+  res.setHeader('Access-Control-Allow-Origin','*')
+  xor_encrypt(res)
+})
+async function processCron() {
+  try {
+      await connection.beginTransaction();
+
+      const lockAcquired = await acquireLock(connection);
+      if (!lockAcquired) {
+          await connection.rollback();
+          await connection.end();
+          console.log("Another process is already running.");
+          return;
+      }
+
+      const [jobs] = await connection.query(
+          `SELECT * FROM cron WHERE status = 'pending' ORDER BY createAt ASC LIMIT 5`
+      );
+
+      for (const job of jobs) {
+          let nbAttempt = job.nbAttempt + 1;
+
+          let success = true;
+
+          const data = {
+              updateAt: new Date(),
+              nbAttempt: nbAttempt,
+              status: success ? 'done' : (nbAttempt > 5 ? 'fail' : 'pending')
+          };
+
+          await connection.execute(
+              `UPDATE cron SET updateAt = ?, nbAttempt = ?, status = ? WHERE id = ?`,
+              [data.updateAt, data.nbAttempt, data.status, job.id]
+          );
+      }
+
+      await releaseLock(connection);
+      await connection.commit();
+  } catch (err) {
+      await connection.rollback();
+      console.error(err);
+  } finally {
+      await connection.end();
+  }
+}
 
 server.listen(8100, () => {
   console.log("Le serveur écoute sur le port 8100");
