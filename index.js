@@ -2927,6 +2927,7 @@ app.get("/tags", (req, res) => {
 
           res.json({
             page: page,
+            totalPages: Math.ceil(total / limit),
             limit: limit,
             total: total,
             tags: dt,
@@ -3009,7 +3010,12 @@ app.get("/search/tags", (req, res) => {
 
 app.get("/popular/songs", (req, res) => {
   connection.query(
-    "SELECT * FROM songs WHERE popularite >0 AND songs.status = 1 ORDER BY popularite DESC LIMIT 9",
+    `SELECT s.*, u.name AS user_name
+      FROM songs s
+      LEFT JOIN users u ON s.user_id = u.id
+      WHERE s.popularite > 0 AND s.status = 1
+      ORDER BY s.popularite DESC
+      LIMIT 7`,
     [],
     (error, results, fields) => {
       let data = [];
