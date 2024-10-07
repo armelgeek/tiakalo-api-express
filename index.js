@@ -31,26 +31,7 @@ const exec = util.promisify(require('child_process').exec);
 
 const { exec: processExec } = require('child_process');
 const dest = path.join(__dirname, 'audios/chunks');
-const MAX_FAILED_LOGIN_ATTEMPTS = 5;
-const BLOCKED_DURATION_SECONDS = 30;
 
-const notificationTypes = {
-  COMMENT_MY_POST: 1,
-  REPLY_MY_COMMENT: 2
-};
-const seenTypes = {
-  NOTSEEN: 0,
-  SEEN: 1,
-};
-
-io.on("connection", (socket) => {
-  const userId = parseInt(socket.handshake.query.userId);
-  // console.log('userId', userId);
-  socket.join(userId); // rejoindre la salle correspondant à l'ID utilisateur
-  socket.on("disconnect", () => {
-    socket.leave(userId); // quitter la salle correspondant à l'ID utilisateur
-  });
-});
 app.use(
   cors({
     origin: "*",
@@ -61,37 +42,7 @@ app.use(bodyParser.urlencoded({ extended: true }));
 // Configuration de l'upload de fichier avec Multer
 app.use("/uploads", express.static("uploads"));
 app.use("/audios", express.static("audios"));
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, "./uploads/");
-  },
-  filename: function (req, file, cb) {
-    crypto.randomBytes(16, (err, hash) => {
-      if (err) return cb(err);
-      const fileName = `${hash.toString("hex")}-${file.originalname}`;
-      cb(null, fileName);
-    });
-  },
-});
-const upload = multer({ storage: storage });
-const connection = mysql.createPool({
-  connectionLimit: 10,
-  user: process.env.USER_NAME,
-  password: process.env.USER_PASSWORD,
-  database: process.env.DATABASE,
-  port: 3306
-});
 
-const transporter = nodemailer.createTransport({
-  service: process.env.SMTP_SERVICE,
-  host: process.env.SMTP_HOST,
-  port: process.env.SMTP_PORT,
-  secure: false,
-  auth: {
-    user: process.env.SMTP_AUTH_USER,
-    pass: process.env.SMTP_AUTH_PASSWORD,
-  }
-});
 function string_to_slug(str) {
   str = str.replace(/^\s+|\s+$/g, ""); // trim
   str = str.toLowerCase();

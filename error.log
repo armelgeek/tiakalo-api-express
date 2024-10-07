@@ -1,0 +1,1392 @@
+2024-06-06T18:39:37.421Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:36.625 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:36.626 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:36.626 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:36.628 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:36.628 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:36.628 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:36.643 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:36.644 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:37.162 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:37.162 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:38.675Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:38.405 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:38.406 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:38.406 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:38.407 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:38.408 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:38.408 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:38.422 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:38.423 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:38.432 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:38.432 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:39.898Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:39.631 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:39.632 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:39.632 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:39.634 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:39.634 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:39.634 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:39.649 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:39.650 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:39.659 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:39.659 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:41.125Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:40.855 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:40.856 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:40.856 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:40.857 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:40.857 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:40.857 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:40.873 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:40.874 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:40.883 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:40.883 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:42.364Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:42.093 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:42.094 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:42.094 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:42.096 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:42.096 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:42.096 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:42.110 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:42.111 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:42.120 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:42.120 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:43.592Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:43.319 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:43.320 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:43.321 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:43.322 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:43.322 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:43.322 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:43.337 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:43.338 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:43.347 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:43.347 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:44.841Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:44.552 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:44.553 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:44.553 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:44.554 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:44.554 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:44.554 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:44.569 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:44.570 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:44.598 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:44.598 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:46.088Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:45.824 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:45.825 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:45.825 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:45.827 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:45.827 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:45.827 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:45.842 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:45.843 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:45.852 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:45.852 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:47.305Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:47.040 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:47.041 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:47.041 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:47.042 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:47.042 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:47.042 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:47.059 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:47.060 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:47.069 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:47.069 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:48.554Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:48.262 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:48.263 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:48.264 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:48.265 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:48.265 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:48.265 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:48.279 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:48.280 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:48.314 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:48.314 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:49.780Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:49.518 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:49.519 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:49.519 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:49.521 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:49.521 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:49.521 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:49.534 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:49.535 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:49.544 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:49.545 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:50.989Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:50.729 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:50.730 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:50.730 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:50.732 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:50.732 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:50.732 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:50.746 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:50.747 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:50.756 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:50.756 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:52.223Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:51.955 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:51.956 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:51.956 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:51.957 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:51.957 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:51.957 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:51.973 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:51.974 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:51.982 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:51.982 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:53.449Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:53.189 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:53.190 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:53.190 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:53.192 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:53.192 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:53.192 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:53.206 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:53.207 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:53.215 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:53.215 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:54.682Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:54.410 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:54.411 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:54.411 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:54.412 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:54.412 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:54.412 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:54.427 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:54.428 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:54.437 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:54.437 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:55.903Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:55.636 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:55.637 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:55.637 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:55.638 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:55.638 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:55.638 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:55.652 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:55.653 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:55.662 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:55.662 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:57.121Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:56.858 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:56.859 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:56.859 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:56.860 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:56.860 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:56.860 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:56.872 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:56.873 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:56.881 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:56.881 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:58.340Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:58.073 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:58.074 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:58.074 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:58.076 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:58.076 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:58.076 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:58.090 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:58.091 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:58.099 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:58.099 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:39:59.564Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:59.300 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:39:59.301 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:39:59.301 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:39:59.303 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:39:59.303 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:39:59.303 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:39:59.319 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:39:59.320 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:39:59.329 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:39:59.329 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:00.784Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:00.517 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:00.518 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:00.518 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:00.520 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:00.520 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:00.520 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:00.535 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:00.537 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:00.545 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:00.545 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:02.004Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:01.736 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:01.737 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:01.737 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:01.738 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:01.738 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:01.738 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:01.753 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:01.754 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:01.763 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:01.763 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:03.208Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:02.948 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:02.949 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:02.950 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:02.951 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:02.951 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:02.951 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:02.964 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:02.966 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:02.974 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:02.974 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:04.417Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:04.156 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:04.157 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:04.157 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:04.159 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:04.159 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:04.159 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:04.173 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:04.174 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:04.182 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:04.182 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:05.642Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:05.374 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:05.375 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:05.375 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:05.376 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:05.376 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:05.376 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:05.391 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:05.392 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:05.400 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:05.400 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:06.889Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:06.609 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:06.610 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:06.611 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:06.612 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:06.612 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:06.612 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:06.626 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:06.627 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:06.654 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:06.654 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:08.109Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:07.846 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:07.847 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:07.847 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:07.848 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:07.848 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:07.848 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:07.862 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:07.863 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:07.872 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:07.872 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:09.355Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:09.068 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:09.069 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:09.069 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:09.071 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:09.071 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:09.071 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:09.086 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:09.087 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:09.114 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:09.115 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:10.592Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:10.308 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:10.309 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:10.309 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:10.310 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:10.311 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:10.311 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:10.324 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:10.325 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:10.354 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:10.354 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:11.805Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:11.542 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:11.543 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:11.543 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:11.544 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:11.544 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:11.544 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:11.558 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:11.560 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:11.568 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:11.568 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:13.024Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:12.764 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:12.765 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:12.765 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:12.766 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:12.766 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:12.766 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:12.780 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:12.781 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:12.789 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:12.789 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:14.241Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:13.975 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:13.976 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:13.976 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:13.978 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:13.978 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:13.978 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:13.994 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:13.995 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:14.005 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:14.005 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:15.469Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:15.200 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:15.201 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:15.201 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:15.202 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:15.202 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:15.202 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:15.219 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:15.220 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:15.228 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:15.228 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:16.689Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:16.424 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:16.425 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:16.425 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:16.426 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:16.426 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:16.426 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:16.439 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:16.441 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:16.448 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:16.448 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:40:17.931Z - Error executing command for file JI-hw5N8ssE: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:17.669 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/JI-hw5N8ssE.mp3
+2024-06-06 21:40:17.670 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:40:17.670 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:40:17.671 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:40:17.671 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:40:17.671 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:40:17.686 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:40:17.687 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:40:17.695 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:40:17.695 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:21.503Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:20.687 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:20.688 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:20.689 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:20.690 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:20.690 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:20.690 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:20.703 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:20.704 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:21.242 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:21.242 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:22.920Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:22.592 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:22.593 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:22.594 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:22.595 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:22.595 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:22.595 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:22.608 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:22.609 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:22.640 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:22.640 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:24.407Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:24.052 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:24.053 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:24.053 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:24.054 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:24.054 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:24.054 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:24.068 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:24.069 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:24.096 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:24.096 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:24.861Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:24.575 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:24.576 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:24.576 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:24.578 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:24.578 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:24.578 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:24.592 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:24.593 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:24.600 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:24.600 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:25.815Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:25.522 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:25.523 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:25.524 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:25.525 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:25.525 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:25.525 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:25.539 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:25.541 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:25.549 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:25.549 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:26.240Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:25.928 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:25.929 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:25.929 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:25.931 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:25.931 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:25.931 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:25.944 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:25.946 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:25.953 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:25.953 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:27.144Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:26.866 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:26.867 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:26.867 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:26.869 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:26.869 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:26.869 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:26.882 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:26.883 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:26.910 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:26.910 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:27.555Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:27.246 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:27.247 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:27.247 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:27.248 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:27.248 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:27.249 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:27.264 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:27.265 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:27.273 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:27.274 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:28.566Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:28.272 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:28.273 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:28.273 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:28.274 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:28.274 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:28.274 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:28.289 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:28.291 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:28.299 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:28.299 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:28.885Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:28.583 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:28.584 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:28.584 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:28.586 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:28.586 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:28.586 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:28.598 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:28.598 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:28.605 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:28.605 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:29.999Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:29.703 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:29.704 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:29.704 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:29.705 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:29.705 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:29.706 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:29.719 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:29.720 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:29.743 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:29.743 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:30.341Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:30.021 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:30.022 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:30.022 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:30.023 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:30.023 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:30.023 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:30.039 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:30.039 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:30.046 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:30.047 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:31.429Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:31.105 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:31.106 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:31.106 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:31.108 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:31.108 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:31.108 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:31.122 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:31.123 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:31.149 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:31.149 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:31.781Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:31.467 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:31.468 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:31.468 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:31.469 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:31.470 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:31.470 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:31.482 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:31.483 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:31.492 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:31.492 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:32.824Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:32.529 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:32.530 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:32.530 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:32.531 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:32.532 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:32.532 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:32.545 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:32.547 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:32.572 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:32.573 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:41:33.194Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:32.871 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:41:32.872 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:41:32.872 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:41:32.874 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:41:32.874 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:41:32.874 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:41:32.888 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:41:32.889 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:41:32.897 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:41:32.897 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:45:40.828Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=/home/armel/dev/tiakalo/api/audios/instrumentals /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:45:40.005 - INFO - cli - Separator version 0.16.6 beginning with input file: /home/armel/dev/tiakalo/api/audios/snM2tz7HG_Q.mp3
+2024-06-06 21:45:40.006 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: /home/armel/dev/tiakalo/api/audios/instrumentals, output_format: MP3
+2024-06-06 21:45:40.006 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:45:40.008 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:45:40.008 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:45:40.008 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:45:40.021 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:45:40.023 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:45:40.545 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:45:40.545 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:47:28.227Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=./audios/instrumentals ./audios/snM2tz7HG_Q.mp3
+2024-06-06 21:47:27.440 - INFO - cli - Separator version 0.16.6 beginning with input file: ./audios/snM2tz7HG_Q.mp3
+2024-06-06 21:47:27.441 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: ./audios/instrumentals, output_format: MP3
+2024-06-06 21:47:27.441 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:47:27.442 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:47:27.442 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:47:27.442 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:47:27.457 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:47:27.458 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:47:27.973 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:47:27.973 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:48:52.750Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=./audios/instrumentals ./audios/snM2tz7HG_Q.mp3
+2024-06-06 21:48:51.972 - INFO - cli - Separator version 0.16.6 beginning with input file: ./audios/snM2tz7HG_Q.mp3
+2024-06-06 21:48:51.973 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: ./audios/instrumentals, output_format: MP3
+2024-06-06 21:48:51.974 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:48:51.975 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:48:51.975 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:48:51.975 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:48:51.990 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:48:51.991 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:48:52.501 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:48:52.501 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:49:57.642Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=./audios/instrumentals ./audios/snM2tz7HG_Q.mp3
+2024-06-06 21:49:56.806 - INFO - cli - Separator version 0.16.6 beginning with input file: ./audios/snM2tz7HG_Q.mp3
+2024-06-06 21:49:56.808 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: ./audios/instrumentals, output_format: MP3
+2024-06-06 21:49:56.808 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:49:56.810 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:49:56.810 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:49:56.810 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:49:56.825 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:49:56.826 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:49:57.373 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:49:57.374 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:50:31.573Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=./audios/instrumentals ./audios/snM2tz7HG_Q.mp3
+2024-06-06 21:50:30.808 - INFO - cli - Separator version 0.16.6 beginning with input file: ./audios/snM2tz7HG_Q.mp3
+2024-06-06 21:50:30.809 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: ./audios/instrumentals, output_format: MP3
+2024-06-06 21:50:30.809 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:50:30.811 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:50:30.811 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:50:30.811 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:50:30.827 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:50:30.828 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:50:31.331 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:50:31.331 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:51:29.360Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=./audios/instrumentals ./audios/snM2tz7HG_Q.mp3
+2024-06-06 21:51:28.573 - INFO - cli - Separator version 0.16.6 beginning with input file: ./audios/snM2tz7HG_Q.mp3
+2024-06-06 21:51:28.574 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: ./audios/instrumentals, output_format: MP3
+2024-06-06 21:51:28.574 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:51:28.576 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:51:28.576 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:51:28.576 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:51:28.589 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:51:28.591 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:51:29.108 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:51:29.108 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T18:52:02.355Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=./audios/instrumentals ./audios/snM2tz7HG_Q.mp3
+2024-06-06 21:52:01.558 - INFO - cli - Separator version 0.16.6 beginning with input file: ./audios/snM2tz7HG_Q.mp3
+2024-06-06 21:52:01.559 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: ./audios/instrumentals, output_format: MP3
+2024-06-06 21:52:01.559 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 21:52:01.561 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 21:52:01.561 - INFO - separator - Python Version: 3.11.8
+2024-06-06 21:52:01.561 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 21:52:01.575 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 21:52:01.576 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 21:52:02.094 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 21:52:02.094 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
+2024-06-06T19:20:40.154Z - Error executing command for file snM2tz7HG_Q: Command failed: audio-separator --single_stem=Instrumental --output_format=MP3 --output_dir=./audios/instrumentals ./audios/snM2tz7HG_Q.mp3
+2024-06-06 22:20:39.340 - INFO - cli - Separator version 0.16.6 beginning with input file: ./audios/snM2tz7HG_Q.mp3
+2024-06-06 22:20:39.341 - INFO - separator - Separator version 0.16.6 instantiating with output_dir: ./audios/instrumentals, output_format: MP3
+2024-06-06 22:20:39.341 - INFO - separator - Operating System: Linux #117~20.04.1-Ubuntu SMP Tue Apr 30 10:35:57 UTC 2024
+2024-06-06 22:20:39.343 - INFO - separator - System: Linux Node: armel-Katana-GF66-11UE Release: 5.15.0-107-generic Machine: x86_64 Proc: x86_64
+2024-06-06 22:20:39.343 - INFO - separator - Python Version: 3.11.8
+2024-06-06 22:20:39.343 - INFO - separator - PyTorch Version: 1.13.1
+2024-06-06 22:20:39.357 - INFO - separator - FFmpeg installed: ffmpeg version 6.0 Copyright (c) 2000-2023 the FFmpeg developers
+2024-06-06 22:20:39.358 - INFO - separator - ONNX Runtime GPU package installed with version: 1.16.3
+2024-06-06 22:20:39.899 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2024-06-06 22:20:39.899 - INFO - separator - Loading model UVR-MDX-NET-Inst_HQ_3.onnx...
+Traceback (most recent call last):
+  File "/home/armel/anaconda3/bin/audio-separator", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/utils/cli.py", line 175, in main
+    separator.load_model(model_filename=args.model_filename)
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 608, in load_model
+    model_data = self.load_model_data_using_hash(model_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/armel/anaconda3/lib/python3.11/site-packages/audio_separator/separator/separator.py", line 582, in load_model_data_using_hash
+    raise ValueError(f"Unsupported Model File: parameters for MD5 hash {model_hash} could not be found in UVR model data file for MDX or VR arch.")
+ValueError: Unsupported Model File: parameters for MD5 hash 36aee544a84475500cd18e8a90cc26d6 could not be found in UVR model data file for MDX or VR arch.
+
