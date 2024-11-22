@@ -27,3 +27,5 @@ yarn-error.log*
 .idea/php.xml
 .idea/tiakalo-api-express.iml
 .idea/vcs.xml
+.idea/*
+storage
