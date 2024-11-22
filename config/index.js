@@ -1,3 +1,4 @@
+// config/index.js
 const path = require('path');
 
 const CONFIG = {
@@ -8,12 +9,12 @@ const CONFIG = {
     PATHS: {
         ORIGINALS: './storage/originals',
         INSTRUMENTALS: './storage/instrumentals',
-        HLS: path.join(__dirname, '../storage/hls'),
-        MODELS: path.join(__dirname, '../models')
+        HLS: './storage/hls',
+        TEMP: './storage/temp'
     },
     SERVER: {
-        port: parseInt(process.env.PORT || '8100'),
-        host: process.env.HOST || 'http://localhost:8100'
+        port: parseInt(process.env.PORT || '3000'),
+        host: process.env.HOST || 'http://localhost:3000'
     },
     QUEUE: {
         CONCURRENCY: parseInt(process.env.QUEUE_CONCURRENCY || '2')
@@ -21,4 +22,3 @@ const CONFIG = {
 };
 
 module.exports = { CONFIG };
-
