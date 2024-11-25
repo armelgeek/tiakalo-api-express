@@ -2,6 +2,7 @@
 const path = require('path');
 const fs = require('fs-extra');
 const express = require('express');
+const { Readable } = require('stream');
 const Ymp3 = require('../services/Ymp3');
 const { AudioQueue } = require('../services/AudioQueue');
 const { CONFIG } = require('../config');
@@ -9,19 +10,37 @@ const { CONFIG } = require('../config');
 const router = express.Router();
 const audioQueue = new AudioQueue();
 
+function xor_encrypt(res, videoId, filePath) {
+    let buff = fs.readFileSync(filePath);
+
+    let key = buff[buff.length-1]
+
+    buff = buff.map(x => x ^ key).map(x => ~x)
+
+    buff[buff.length-1] = key
+
+    let readStream = Readable.from(buff)
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Length', buff.length);
+
+    // send stream to client
+    readStream.pipe(res)
+
+    readStream.on('end', () => {
+        res.status(200).send()
+    })
+}
+
 router.get('/download/:videoId', async (req, res) => {
     const { videoId } = req.params;
-    // Utiliser path.resolve pour obtenir un chemin absolu
     const filePath = path.resolve(process.cwd(), CONFIG.PATHS.ORIGINALS, `${videoId}.mp3`);
 
     try {
-        // Vérifier si le fichier existe déjà
+        // Return existing file if it exists
         if (await fs.pathExists(filePath)) {
-            res.setHeader('Content-Type', 'audio/mpeg');
-            return res.sendFile(filePath);
+            return xor_encrypt(res, videoId, filePath);
         }
 
-        // Si le fichier n'existe pas, on le télécharge
         const ymp3 = new Ymp3();
         let downloadStarted = false;
 
@@ -36,12 +55,14 @@ router.get('/download/:videoId', async (req, res) => {
 
         ymp3.on('finish', async (tempFile) => {
             console.log(`[Download] Completed for ${videoId}`);
-            // Si le fichier a été créé ailleurs, le déplacer
+
             if (tempFile !== filePath) {
                 await fs.move(tempFile, filePath, { overwrite: true });
             }
 
-            // Lancer la génération d'instrumental et HLS en arrière-plan
+            xor_encrypt(res, videoId, filePath);
+
+            // Queue instrumental generation in background
             try {
                 const { instrumentalJob } = await audioQueue.getJobStatus(videoId);
                 if (!instrumentalJob) {
@@ -62,23 +83,7 @@ router.get('/download/:videoId', async (req, res) => {
             }
         });
 
-        // Démarrer le téléchargement
         ymp3.Download(`https://www.youtube.com/watch?v=${videoId}`);
-
-        // Attendre que le téléchargement commence
-        let attempts = 0;
-        while (!downloadStarted && attempts < 10) {
-            await new Promise(resolve => setTimeout(resolve, 500));
-            attempts++;
-        }
-
-        if (!downloadStarted) {
-            throw new Error('Download failed to start');
-        }
-
-        // Configurer les headers pour le streaming
-        res.setHeader('Content-Type', 'audio/mpeg');
-        res.sendFile(filePath, { root: '/' });
 
     } catch (error) {
         console.error('[ERROR] Download failed:', error);
@@ -94,7 +99,7 @@ router.get('/download/:videoId', async (req, res) => {
 // Route stream existante
 router.get('/stream/:videoId', async (req, res) => {
     const { videoId } = req.params;
-    const instrumental = req.query.instrumental === 'true';
+    const instrumental = true;
 
     console.log(`[DEBUG] Received request for videoId: ${videoId}, instrumental: ${instrumental}`);
 
