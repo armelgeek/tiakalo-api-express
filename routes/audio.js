@@ -193,6 +193,62 @@ router.get('/status/:jobId', async (req, res) => {
     }
 });
 
+// Add this route in audio.js
+
+router.get('/process/:videoId', async (req, res) => {
+    const { videoId } = req.params;
+    const instrumental = true;
+
+    try {
+        await ensureDirectories();
+
+        const { downloadJob, instrumentalJob } = await audioQueue.getJobStatus(videoId);
+        const originalExists = await fs.pathExists(path.join(CONFIG.PATHS.ORIGINALS, `${videoId}.mp3`));
+
+        let response = {
+            videoId,
+            queueStatus: {
+                originalExists,
+                downloadJobExists: !!downloadJob,
+                instrumentalJobExists: !!instrumentalJob
+            },
+            actions: []
+        };
+
+        // Start download if original doesn't exist and no download job
+        if (!originalExists && !downloadJob) {
+            const job = await audioQueue.addToQueue({
+                videoId,
+                isInstrumental: instrumental,
+                timestamp: new Date().toISOString()
+            });
+            response.actions.push({
+                type: 'download',
+                jobId: job.id,
+                status: 'queued'
+            });
+        }
+
+        // Add instrumental job if requested and original exists
+        if (instrumental && originalExists && !instrumentalJob) {
+            const job = await audioQueue.instrumentalQueue.add({ videoId });
+            response.actions.push({
+                type: 'instrumental',
+                jobId: job.id,
+                status: 'queued'
+            });
+        }
+
+        res.json(response);
+
+    } catch (error) {
+        console.error('[ERROR] Manual process request failed:', error);
+        res.status(500).json({
+            error: 'Processing failed',
+            message: error.message
+        });
+    }
+});
 router.get('/test', (req, res) => {
     res.json({
         status: 'ok',
