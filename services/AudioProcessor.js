@@ -1,5 +1,4 @@
 // services/AudioProcessor.js
-const ytdl = require('ytdl-core');
 const ffmpeg = require('fluent-ffmpeg');
 const { promisify } = require('util');
 const fs = require('fs-extra');
@@ -17,96 +16,88 @@ class AudioProcessor {
         });
     }
 
-    async downloadAndProcess(videoId) {
-        const outputPath = path.join(CONFIG.PATHS.ORIGINALS, `${videoId}.mp3`);
-
+    async processAudioFile(filePath, fileId) {
         try {
-            console.log(`[Download] Starting download for ${videoId}`);
-            await new Promise((resolve, reject) => {
-                const stream = ytdl(`https://www.youtube.com/watch?v=${videoId}`, {
-                    quality: 'highestaudio'
+            console.log(`[Process] Starting processing for ${fileId}`);
+            const outputPath = path.join(CONFIG.PATHS.ORIGINALS, `${fileId}.mp3`);
+
+            // Convert to MP3 if needed
+            if (path.extname(filePath) !== '.mp3') {
+                await new Promise((resolve, reject) => {
+                    ffmpeg(filePath)
+                        .toFormat('mp3')
+                        .audioBitrate('192k')
+                        .on('progress', (progress) => {
+                            console.log(`[Process] Progress for ${fileId}:`, progress);
+                        })
+                        .on('end', () => {
+                            console.log(`[Process] Completed for ${fileId}`);
+                            resolve();
+                        })
+                        .on('error', (err) => {
+                            console.error(`[Process] Error for ${fileId}:`, err);
+                            reject(err);
+                        })
+                        .save(outputPath);
                 });
+            }
 
-                ffmpeg(stream)
-                    .toFormat('mp3')
-                    .on('progress', (progress) => {
-                        console.log(`[Download] Progress for ${videoId}:`, progress);
-                    })
-                    .on('end', () => {
-                        console.log(`[Download] Completed for ${videoId}`);
-                        resolve();
-                    })
-                    .on('error', (err) => {
-                        console.error(`[Download] Error for ${videoId}:`, err);
-                        reject(err);
-                    })
-                    .save(outputPath);
-            });
-
-            await this.convertToHLS(outputPath, videoId, false);
+            await this.convertToHLS(outputPath, fileId, false);
             return outputPath;
         } catch (error) {
-            console.error(`[Download] Fatal error for ${videoId}:`, error);
+            console.error(`[Process] Fatal error for ${fileId}:`, error);
             throw error;
         }
     }
 
-    async createInstrumental(videoId) {
+    async createInstrumental(fileId) {
         try {
-            console.log(`[Instrumental] Starting process for ${videoId}`);
-            const inputPath = CONFIG.PATHS.ORIGINALS + `/${videoId}.mp3`;
-            const workingDir = path.join(CONFIG.PATHS.INSTRUMENTALS, videoId);
+            console.log(`[Instrumental] Starting process for ${fileId}`);
+            const inputPath = path.join(CONFIG.PATHS.ORIGINALS, `${fileId}.mp3`);
+            const workingDir = path.join(CONFIG.PATHS.INSTRUMENTALS, fileId);
 
-            // Nettoyer et créer le dossier de travail
             await fs.remove(workingDir);
             await fs.ensureDir(workingDir);
 
-            // Exécuter Docker avec attente active
             const dockerCommand = `docker run -v \`pwd\`:/workdir beveradb/audio-separator --model_filename UVR-MDX-NET-Inst_HQ_3.onnx --single_stem=Instrumental --output_format=MP3 --output_dir=${workingDir} ${inputPath}`;
 
-            console.log(`[Instrumental] Command ${dockerCommand}`);
-            console.log(`[Instrumental] Running Docker command for ${videoId}`);
-
+            console.log(`[Instrumental] Running Docker command for ${fileId}`);
             const { stdout, stderr } = await execAsync(dockerCommand);
             console.log(`[Instrumental] Docker stdout:`, stdout);
             if (stderr) console.error(`[Instrumental] Docker stderr:`, stderr);
 
-            // Trouver le fichier exporté dans le dossier de travail
             const files = await fs.readdir(workingDir);
             const exportedFile = files.find(file => file.endsWith('.mp3'));
 
             if (!exportedFile) {
-                throw new Error(`No MP3 file found in output directory for ${videoId}`);
+                throw new Error(`No MP3 file found in output directory for ${fileId}`);
             }
 
-            // Construire les chemins des fichiers
             const exportedFilePath = path.join(workingDir, exportedFile);
 
-            // Convertir l'instrumental en HLS
-            console.log(`[Instrumental] Starting HLS conversion for ${videoId}`);
-            await this.convertToHLS(exportedFilePath, videoId, true);
+            // Convert instrumental to HLS
+            console.log(`[Instrumental] Starting HLS conversion for ${fileId}`);
+            await this.convertToHLS(exportedFilePath, fileId, true);
 
-            console.log(`[Instrumental] Process completed for ${videoId}`);
-
+            console.log(`[Instrumental] Process completed for ${fileId}`);
             await fs.remove(workingDir);
 
             return exportedFilePath;
 
         } catch (error) {
-            console.error(`[Instrumental] Error processing ${videoId}:`, error);
-            // Nettoyage en cas d'erreur
-            const workingDir = path.join(CONFIG.PATHS.INSTRUMENTALS, videoId);
+            console.error(`[Instrumental] Error processing ${fileId}:`, error);
+            const workingDir = path.join(CONFIG.PATHS.INSTRUMENTALS, fileId);
             await fs.remove(workingDir).catch(console.error);
             throw error;
         }
     }
 
-    async convertToHLS(inputPath, videoId, isInstrumental) {
-        const hlsDir = path.join(CONFIG.PATHS.HLS, isInstrumental ? 'instrumentals' : 'originals', videoId);
+    async convertToHLS(inputPath, fileId, isInstrumental) {
+        const hlsDir = path.join(CONFIG.PATHS.HLS, isInstrumental ? 'instrumentals' : 'originals', fileId);
         await fs.ensureDir(hlsDir);
 
-        const outputPath = path.join(hlsDir, `${videoId}.m3u8`);
-        console.log(`[HLS] Starting conversion for ${videoId} (${isInstrumental ? 'instrumental' : 'original'})`);
+        const outputPath = path.join(hlsDir, `${fileId}.m3u8`);
+        console.log(`[HLS] Starting conversion for ${fileId} (${isInstrumental ? 'instrumental' : 'original'})`);
 
         return new Promise((resolve, reject) => {
             ffmpeg(inputPath)
@@ -119,14 +110,14 @@ class AudioProcessor {
                     '-f hls'
                 ])
                 .on('progress', (progress) => {
-                    console.log(`[HLS] Conversion progress for ${videoId}:`, progress);
+                    console.log(`[HLS] Conversion progress for ${fileId}:`, progress);
                 })
                 .on('end', () => {
-                    console.log(`[HLS] Conversion completed for ${videoId}`);
+                    console.log(`[HLS] Conversion completed for ${fileId}`);
                     resolve(outputPath);
                 })
                 .on('error', (error) => {
-                    console.error(`[HLS] Conversion error for ${videoId}:`, error);
+                    console.error(`[HLS] Conversion error for ${fileId}:`, error);
                     reject(error);
                 })
                 .output(outputPath)
@@ -134,12 +125,12 @@ class AudioProcessor {
         });
     }
 
-    async checkHLSExists(videoId, isInstrumental) {
+    async checkHLSExists(fileId, isInstrumental) {
         const hlsPath = path.join(
             CONFIG.PATHS.HLS,
             isInstrumental ? 'instrumentals' : 'originals',
-            videoId,
-            `${videoId}.m3u8`
+            fileId,
+            `${fileId}.m3u8`
         );
         return fs.pathExists(hlsPath);
     }

@@ -3,6 +3,7 @@ const morgan = require('morgan');
 const express = require('express');
 const cors = require('cors');
 const { CONFIG } = require('./config');
+const uploadRoutes = require('./routes/upload');
 const audioRoutes = require('./routes/audio');
 const { AudioQueue } = require('./services/AudioQueue');
 const { DashboardSetup } = require('./dashboard');
@@ -39,7 +40,7 @@ app.use('/storage', express.static('storage'));
 const dashboard = new DashboardSetup(audioQueue.getQueues());
 app.use('/admin/queues', dashboardAuth, dashboard.getRouter());
 app.use('/api/audio', audioRoutes);
-
+app.use('/api/upload', uploadRoutes);
 // Health check endpoint
 app.get('/health', (req, res) => {
     res.json({

@@ -18,6 +18,10 @@ const CONFIG = {
     },
     QUEUE: {
         CONCURRENCY: parseInt(process.env.QUEUE_CONCURRENCY || '2')
+    },
+    UPLOAD: {
+        MAX_FILE_SIZE: 50 * 1024 * 1024, // 50MB
+        ALLOWED_TYPES: ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/aac']
     }
 };
 
