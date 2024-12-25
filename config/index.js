@@ -2,10 +2,16 @@
 const path = require('path');
 
 const CONFIG = {
+    JWT_SECRET: process.env.JWT_SECRET || 'your-secret-key',
+    APP_VER: process.env.APP_VER || '1.0.0',
+    BASE_URL_BACKEND: process.env.BASE_URL_BACKEND || 'http://localhost:8100',
+
     REDIS: {
         host: process.env.REDIS_HOST || 'localhost',
         port: parseInt(process.env.REDIS_PORT || '6379')
     },
+    ALLOWED_ORIGINS: '*',
+    TOKEN_DURATION: parseInt(process.env.TOKEN_DURATION || '3600'),
     PATHS: {
         ORIGINALS: './storage/originals',
         INSTRUMENTALS: './storage/instrumentals',

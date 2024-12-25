@@ -68,20 +68,24 @@ const upload = multer({
     }
 });
 
+
 router.post('/audio', upload.single('audioFile'), async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ error: 'Aucun fichier uploadé' });
         }
 
-        const fileId = path.parse(req.file.filename).name;
+        // Le nom du fichier est maintenant déjà crypté depuis le frontend
+        const fileId = path.parse(req.file.originalname).name; // On utilise originalname au lieu de filename
         const tempPath = req.file.path;
         const finalPath = path.join(CONFIG.PATHS.ORIGINALS, `${fileId}.mp3`);
+
         if (await fs.pathExists(finalPath)) {
             return xor_encrypt(res, fileId, finalPath);
         }
+
         // Si le fichier n'est pas en MP3, le convertir
-        if (path.extname(req.file.filename).toLowerCase() !== '.mp3') {
+        if (path.extname(req.file.originalname).toLowerCase() !== '.mp3') {
             console.log(`[Upload] Converting ${fileId} to MP3`);
             await new Promise((resolve, reject) => {
                 ffmpeg(tempPath)
@@ -98,25 +102,27 @@ router.post('/audio', upload.single('audioFile'), async (req, res) => {
             // Si c'est déjà un MP3, le déplacer
             await fs.move(tempPath, finalPath, { overwrite: true });
         }
-        xor_encrypt(res, fileId, finalPath);
 
+        // Avant d'envoyer la réponse, on ajoute le X-File-Id pour le frontend
+        //res.setHeader('X-File-Id', fileId);
+        console.log('finalPath', finalPath);
+        xor_encrypt(res, fileId, finalPath);
         // Queue instrumental generation in background
         try {
-            const { instrumentalJob } = await audioQueue.getJobStatus(fileId);
-            if (!instrumentalJob) {
-                await audioQueue.instrumentalQueue.add({ videoId: fileId });
-            }
-        } catch (error) {
+         const { instrumentalJob } = await audioQueue.getJobStatus(fileId);
+         if (!instrumentalJob) {
+            await audioQueue.instrumentalQueue.add({ videoId: fileId });
+         }
+         } catch (error) {
             console.error('[Queue] Error adding instrumental job:', error);
-        }
-
+         }
     } catch (error) {
         console.error('[ERROR] Upload failed:', error);
 
         // Nettoyer les fichiers en cas d'erreur
         if (req.file) {
             const tempPath = req.file.path;
-            const fileId = path.parse(req.file.filename).name;
+            const fileId = path.parse(req.file.originalname).name;
             const finalPath = path.join(CONFIG.PATHS.ORIGINALS, `${fileId}.mp3`);
 
             await Promise.all([
