@@ -62,7 +62,12 @@ class AudioProcessor {
 
             const storagePath = path.join(homedir, 'tiakalo-storage');
 
-            const dockerCommand = `docker run -v ${storagePath}:/workdir beveradb/audio-separator --model_filename UVR-MDX-NET-Inst_HQ_3.onnx --single_stem=Instrumental --output_format=MP3 --output_dir=/workdir/instrumentals/${workingDir} /workdir/originals/${inputPath}`;
+            const dockerCommand = `docker run -v ${storagePath}:/workdir beveradb/audio-separator \
+              --model_filename UVR-MDX-NET-Inst_HQ_3.onnx \
+              --single_stem=Instrumental \
+              --output_format=MP3 \
+              --output_dir=/workdir/instrumentals/${path.basename(workingDir)} \
+              /workdir/originals/${path.basename(inputPath)}`;
 
             console.log(`[Instrumental] Running Docker command for ${fileId}`);
             const { stdout, stderr } = await execAsync(dockerCommand);

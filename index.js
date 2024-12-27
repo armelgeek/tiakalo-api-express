@@ -10,6 +10,8 @@ const audioRoutes = require('./routes/audio');
 const { AudioQueue } = require('./services/AudioQueue');
 const { DashboardSetup } = require('./dashboard');
 const { dashboardAuth } = require('./middleware/auth');
+const homedir = require('os').homedir();
+const storagePath = path.join(homedir, 'tiakalo-storage');
 
 const app = express();
 const audioQueue = new AudioQueue();
@@ -43,6 +45,9 @@ app.use((req, res, next) => {
     console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
     next();
 });
+
+// Dans votre configuration Express
+app.use('/storage', express.static(storagePath));
 
 app.use(async (req, res, next) => {
     if (!req.url.startsWith('/api')) return next();
