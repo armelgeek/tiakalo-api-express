@@ -1,4 +1,5 @@
 // services/AudioProcessor.js
+const homedir = require('os').homedir();
 const ffmpeg = require('fluent-ffmpeg');
 const { promisify } = require('util');
 const fs = require('fs-extra');
@@ -59,7 +60,9 @@ class AudioProcessor {
             await fs.remove(workingDir);
             await fs.ensureDir(workingDir);
 
-            const dockerCommand = `docker run -v \`pwd\`:/workdir beveradb/audio-separator --model_filename UVR-MDX-NET-Inst_HQ_3.onnx --single_stem=Instrumental --output_format=MP3 --output_dir=${workingDir} ${inputPath}`;
+            const storagePath = path.join(homedir, 'tiakalo-storage');
+
+            const dockerCommand = `docker run -v ${storagePath}:/workdir beveradb/audio-separator --model_filename UVR-MDX-NET-Inst_HQ_3.onnx --single_stem=Instrumental --output_format=MP3 --output_dir=/workdir/instrumentals/${workingDir} /workdir/originals/${inputPath}`;
 
             console.log(`[Instrumental] Running Docker command for ${fileId}`);
             const { stdout, stderr } = await execAsync(dockerCommand);

@@ -1,4 +1,5 @@
-// config/index.js
+const homedir = require('os').homedir();
+
 const path = require('path');
 
 const CONFIG = {
@@ -13,10 +14,10 @@ const CONFIG = {
     ALLOWED_ORIGINS: '*',
     TOKEN_DURATION: parseInt(process.env.TOKEN_DURATION || '3600'),
     PATHS: {
-        ORIGINALS: './storage/originals',
-        INSTRUMENTALS: './storage/instrumentals',
-        HLS: './storage/hls',
-        TEMP: './storage/temp'
+        ORIGINALS: path.join(homedir, 'tiakalo-storage/originals'),
+        INSTRUMENTALS: path.join(homedir, 'tiakalo-storage/instrumentals'),
+        HLS: path.join(homedir, 'tiakalo-storage/hls'),
+        TEMP: path.join(homedir, 'tiakalo-storage/temp')
     },
     SERVER: {
         port: parseInt(process.env.PORT || '3000'),
