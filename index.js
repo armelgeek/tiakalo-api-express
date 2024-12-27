@@ -11,6 +11,7 @@ const { AudioQueue } = require('./services/AudioQueue');
 const { DashboardSetup } = require('./dashboard');
 const { dashboardAuth } = require('./middleware/auth');
 const homedir = require('os').homedir();
+const path = require('path');
 const storagePath = path.join(homedir, 'tiakalo-storage');
 
 const app = express();
