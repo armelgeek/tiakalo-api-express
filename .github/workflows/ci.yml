@@ -49,3 +49,4 @@ jobs:
          script: |
            cd /var/www/tiakalo/api/
            npm install
+           pm2 restart api
