@@ -14,11 +14,18 @@ const { dashboardAuth } = require('./middleware/auth');
 const app = express();
 const audioQueue = new AudioQueue();
 
+const corsOptions = {
+  origin: ['https://tiakalo.org', 'http://localhost:3000'], // Ajoutez tous les domaines autorisés
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true, // Important pour les cookies/auth
+  exposedHeaders: ['Content-Range', 'X-Content-Range']
+};
+
 
 app.use(helmet());
 app.use(express.json({ limit: '1mb' }));
-app.use(cors());
-
+app.use(cors(corsOptions));
 
 
 app.use(morgan('dev')); // Logging des requêtes HTTP
@@ -44,7 +51,7 @@ app.use('/storage', express.static('storage'));
 const dashboard = new DashboardSetup(audioQueue.getQueues());
 app.use('/admin/queues', dashboardAuth, dashboard.getRouter());
 app.use('/api/audio', audioRoutes);
-app.use('/api/upload', uploadRoutes);
+app.use('/api/upload', uploadRoutes, cors(corsOptions));
 // Health check endpoint
 app.get('/health', (req, res) => {
     res.json({
