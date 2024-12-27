@@ -22,8 +22,18 @@ const corsOptions = {
   exposedHeaders: ['Content-Range', 'X-Content-Range']
 };
 
-
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+    crossOriginOpenerPolicy: { policy: "same-origin" },
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        connectSrc: ["'self'", "https://tiakalo.org", "https://api.tiakalo.org"],
+      }
+    }
+  })
+);
 app.use(express.json({ limit: '1mb' }));
 app.use(cors(corsOptions));
 
