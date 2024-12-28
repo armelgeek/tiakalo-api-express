@@ -66,7 +66,7 @@ app.use('/storage', express.static('storage'));
 
 const dashboard = new DashboardSetup(audioQueue.getQueues());
 app.use('/admin/queues', dashboardAuth, dashboard.getRouter());
-app.use('/api/audio', audioRoutes);
+app.use('/api/audio', audioRoutes, cors(corsOptions));
 app.use('/api/upload', uploadRoutes, cors(corsOptions));
 // Health check endpoint
 app.get('/health', (req, res) => {
