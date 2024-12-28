@@ -20,7 +20,7 @@ const audioQueue = new AudioQueue();
 const corsOptions = {
   origin: ['https://tiakalo.org', 'http://localhost:3000'], // Ajoutez tous les domaines autorisés
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization','lxm'],
   credentials: true, // Important pour les cookies/auth
   exposedHeaders: ['Content-Range', 'X-Content-Range']
 };
