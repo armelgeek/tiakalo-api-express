@@ -108,14 +108,14 @@ router.post('/audio', upload.single('audioFile'), async (req, res) => {
         console.log('finalPath', finalPath);
         xor_encrypt(res, fileId, finalPath);
         // Queue instrumental generation in background
-        try {
+        /**try {
          const { instrumentalJob } = await audioQueue.getJobStatus(fileId);
          if (!instrumentalJob) {
             await audioQueue.instrumentalQueue.add({ videoId: fileId });
          }
          } catch (error) {
             console.error('[Queue] Error adding instrumental job:', error);
-         }
+         }**/
     } catch (error) {
         console.error('[ERROR] Upload failed:', error);
 
@@ -144,25 +144,30 @@ router.get('/audio/:fileId', async (req, res) => {
         const { fileId } = req.params;
         const filePath = path.join(CONFIG.PATHS.ORIGINALS, `${fileId}.mp3`);
 
+        // Vérification de l'existence du fichier
         if (!await fs.pathExists(filePath)) {
-            return res.status(404).json({ error: 'Fichier non trouvé' });
+            return res.status(404).json({ 
+                error: 'Fichier non trouvé',
+                message: `Le fichier ${fileId}.mp3 n'existe pas`
+            });
         }
 
-        const streamUrl = `${CONFIG.SERVER.host}/storage/hls/originals/${fileId}/${fileId}.m3u8`;
-        const stats = await fs.stat(filePath);
-
-        res.json({
-            fileId,
-            streamUrl,
-            size: stats.size,
-            createdAt: stats.birthtime
-        });
+        try {
+            // Application du chiffrement XOR et envoi du fichier
+            xor_encrypt(res, fileId, filePath);
+        } catch (error) {
+            console.error('[ERROR] Échec du chiffrement du fichier:', error);
+            return res.status(500).json({
+                error: 'Échec du chiffrement',
+                message: 'Impossible de traiter le fichier audio'
+            });
+        }
 
     } catch (error) {
-        console.error('[ERROR] File info retrieval failed:', error);
+        console.error('[ERROR] Échec de récupération du fichier:', error);
         res.status(500).json({
-            error: 'Impossible de récupérer les informations du fichier',
-            message: error.message
+            error: 'Erreur serveur',
+            message: 'Impossible de récupérer le fichier audio'
         });
     }
 });
