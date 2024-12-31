@@ -108,14 +108,14 @@ router.post('/audio', upload.single('audioFile'), async (req, res) => {
         console.log('finalPath', finalPath);
         xor_encrypt(res, fileId, finalPath);
         // Queue instrumental generation in background
-        /**try {
+        try {
          const { instrumentalJob } = await audioQueue.getJobStatus(fileId);
          if (!instrumentalJob) {
             await audioQueue.instrumentalQueue.add({ videoId: fileId });
          }
          } catch (error) {
             console.error('[Queue] Error adding instrumental job:', error);
-         }**/
+         }
     } catch (error) {
         console.error('[ERROR] Upload failed:', error);
 
