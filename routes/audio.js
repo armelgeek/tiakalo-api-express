@@ -254,11 +254,11 @@ router.get('/process/:videoId', async (req, res) => {
 router.post('/vad/:fileId', async(req, res) => {
     const { fileId } = req.params;
     const { lyricsText } = req.body;
+     const outputPath = path.join(CONFIG.PATHS.VAD, `${fileId}.json`);
     if (!lyricsText) {
         return res.status(400).json({ error: 'Missing lyrics text' });
     }
-    const vad = new VadProcessor();
-    const res = await vad.processAudioWithSync(fileId, lyricsText);
+    const res = await vadProcess.processAudioWithSync(fileId, lyricsText);
     res.json(res);
 })
 router.get('/test', (req, res) => {
