@@ -1,4 +1,4 @@
-const { vadProcessor } = require("./services/VadProcessor");
+const { VadProcessor } = require("./services/VadProcessor");
 
 const lyricsText = `Efa magnanio fitiavagna io mamay
 Fa koa tsy zaka zio ambalao agny amizay
