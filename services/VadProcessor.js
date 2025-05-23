@@ -1,8 +1,7 @@
 const fs = require('fs-extra');
 const path = require('path');
 const { CONFIG } = require('../config');
-
-export class VadProcessor {
+class VadProcessor {
     async synchronizeTimelineWithLyrics(fileId, lyricsText) {
     try {
         console.log(`[Sync] Starting timeline synchronization for ${fileId}`);
@@ -228,3 +227,4 @@ async processAudioWithSync(fileId, lyricsText) {
     }
 }
 }
+module.exports = { VadProcessor };
