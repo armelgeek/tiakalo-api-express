@@ -16,6 +16,7 @@ const CONFIG = {
         ORIGINALS: './storage/originals',
         INSTRUMENTALS: './storage/instrumentals',
         HLS: './storage/hls',
+        VAD: './storage/vad',
         TEMP: './storage/temp'
     },
     SERVER: {
