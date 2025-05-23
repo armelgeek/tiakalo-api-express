@@ -17,6 +17,7 @@ const CONFIG = {
         ORIGINALS: path.join(homedir, 'tiakalo-storage/originals'),
         INSTRUMENTALS: path.join(homedir, 'tiakalo-storage/instrumentals'),
         HLS: path.join(homedir, 'tiakalo-storage/hls'),
+        VAD: path.join(homedir, 'tiakalo-storage/vad'),
         TEMP: path.join(homedir, 'tiakalo-storage/temp')
     },
     SERVER: {
