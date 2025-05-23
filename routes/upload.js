@@ -180,8 +180,8 @@ router.post('/vad/:fileId', async(req, res) => {
     if (!lyricsText) {
         return res.status(400).json({ error: 'Missing lyrics text' });
     }
-    const res = await vadProcess.processAudioWithSync(fileId, lyricsText);
-    res.json(res);
+    const result = await vadProcess.processAudioWithSync(fileId, lyricsText);
+    res.json(result);
 })
 router.get('/test', (req, res) => {
     res.json({
