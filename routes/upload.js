@@ -9,7 +9,9 @@ const { CONFIG } = require('../config');
 const { AudioProcessor } = require('../services/AudioProcessor');
 const {Readable} = require("stream");
 const {AudioQueue} = require("../services/AudioQueue");
+const { VadProcessor } = require('../services/VadProcessor');
 const audioQueue = new AudioQueue();
+const vadProcess = new VadProcessor();
 
 function xor_encrypt(res, videoId, filePath) {
     let buff = fs.readFileSync(filePath);
@@ -170,6 +172,25 @@ router.get('/audio/:fileId', async (req, res) => {
             message: 'Impossible de récupérer le fichier audio'
         });
     }
+});
+
+router.post('/vad/:fileId', async(req, res) => {
+    const { fileId } = req.params;
+    const { lyricsText } = req.body;
+    if (!lyricsText) {
+        return res.status(400).json({ error: 'Missing lyrics text' });
+    }
+    const res = await vadProcess.processAudioWithSync(fileId, lyricsText);
+    res.json(res);
+})
+router.get('/test', (req, res) => {
+    res.json({
+        status: 'ok',
+        message: 'Audio API is working',
+        queueStatus: {
+            isReady: audioQueue?.downloadQueue?.isReady() || false
+        }
+    });
 });
 
 // Nettoyer les fichiers temporaires périodiquement

@@ -6,11 +6,8 @@ const { Readable } = require('stream');
 const Ymp3 = require('../services/Ymp3');
 const { AudioQueue } = require('../services/AudioQueue');
 const { CONFIG } = require('../config');
-const { VadProcessor } = require('../services/VadProcessor');
-
 const router = express.Router();
 const audioQueue = new AudioQueue();
-const vadProcess = new VadProcessor();
 
 function xor_encrypt(res, videoId, filePath) {
     let buff = fs.readFileSync(filePath);
@@ -250,25 +247,6 @@ router.get('/process/:videoId', async (req, res) => {
             message: error.message
         });
     }
-});
-router.post('/vad/:fileId', async(req, res) => {
-    const { fileId } = req.params;
-    const { lyricsText } = req.body;
-     const outputPath = path.join(CONFIG.PATHS.VAD, `${fileId}.json`);
-    if (!lyricsText) {
-        return res.status(400).json({ error: 'Missing lyrics text' });
-    }
-    const res = await vadProcess.processAudioWithSync(fileId, lyricsText);
-    res.json(res);
-})
-router.get('/test', (req, res) => {
-    res.json({
-        status: 'ok',
-        message: 'Audio API is working',
-        queueStatus: {
-            isReady: audioQueue?.downloadQueue?.isReady() || false
-        }
-    });
 });
 
 async function ensureDirectories() {
