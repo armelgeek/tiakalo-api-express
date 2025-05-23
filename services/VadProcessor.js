@@ -212,7 +212,10 @@ class VadProcessor {
             const vadCommand = `vad ${inputPath} --output ${vadOutputPath}`;
             console.log(`[Process] Running VAD command: ${vadCommand}`);
 
-            const { stdout, stderr } = await execAsync(vadCommand);
+            const { stdout, stderr } = await execAsync(vadCommand, { 
+            maxBuffer: 1024 * 1024 * 10, // 10MB buffer
+            timeout: 300000 // 5 minutes timeout
+             });
             if (stderr) console.error(`[Process] VAD stderr:`, stderr);
 
             // 3. Synchroniser avec les paroles passées en paramètre
