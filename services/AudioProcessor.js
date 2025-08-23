@@ -51,62 +51,92 @@ class AudioProcessor {
         }
     }
 
-    async createInstrumental(fileId) {
-        try {
-            console.log(`[Instrumental] Starting process for ${fileId}`);
-            const inputPath = path.join(CONFIG.PATHS.ORIGINALS, `${fileId}.mp3`);
-            const workingDir = path.join(CONFIG.PATHS.INSTRUMENTALS, fileId);
+        /**
+         * Generate both instrumental and accapella (vocal-only) versions for a given fileId.
+         * Instrumental is stored in INSTRUMENTALS, accapella in ACCAPELLAS. Both are converted to HLS.
+         * Returns { instrumentalPath, accapellaPath }
+         */
+        async createInstrumentalAndAccapella(fileId) {
+                const inputPath = path.join(CONFIG.PATHS.ORIGINALS, `${fileId}.mp3`);
+                const storagePath = path.join(homedir, 'tiakalo-storage');
+                // Instrumental
+                const instrumentalDir = path.join(CONFIG.PATHS.INSTRUMENTALS, fileId);
+                // Accapella
+                const accapellaDir = path.join(CONFIG.PATHS.ACCAPELLAS, fileId);
+                try {
+                        // Clean and prepare output dirs
+                        await fs.remove(instrumentalDir);
+                        await fs.ensureDir(instrumentalDir);
+                        await fs.remove(accapellaDir);
+                        await fs.ensureDir(accapellaDir);
 
-            await fs.remove(workingDir);
-            await fs.ensureDir(workingDir);
+                        // Instrumental Docker command
+                        const instrumentalDocker = `docker run -v ${storagePath}:/workdir beveradb/audio-separator \
+                            --model_filename UVR-MDX-NET-Inst_HQ_3.onnx \
+                            --single_stem=Instrumental \
+                            --output_format=MP3 \
+                            --output_dir=/workdir/instrumentals/${path.basename(instrumentalDir)} \
+                            /workdir/originals/${path.basename(inputPath)}`;
+                        // Accapella Docker command
+                        const accapellaDocker = `docker run -v ${storagePath}:/workdir beveradb/audio-separator \
+                            --model_filename UVR-MDX-NET-Inst_HQ_3.onnx \
+                            --single_stem=Vocals \
+                            --output_format=MP3 \
+                            --output_dir=/workdir/accapellas/${path.basename(accapellaDir)} \
+                            /workdir/originals/${path.basename(inputPath)}`;
 
-            const storagePath = path.join(homedir, 'tiakalo-storage');
+                        // Run both extractions sequentially (could be parallelized if needed)
+                        console.log(`[Instrumental] Running Docker command for ${fileId}`);
+                        const { stdout: iStdout, stderr: iStderr } = await execAsync(instrumentalDocker);
+                        console.log(`[Instrumental] Docker stdout:`, iStdout);
+                        if (iStderr) console.error(`[Instrumental] Docker stderr:`, iStderr);
 
-            const dockerCommand = `docker run -v ${storagePath}:/workdir beveradb/audio-separator \
-              --model_filename UVR-MDX-NET-Inst_HQ_3.onnx \
-              --single_stem=Instrumental \
-              --output_format=MP3 \
-              --output_dir=/workdir/instrumentals/${path.basename(workingDir)} \
-              /workdir/originals/${path.basename(inputPath)}`;
+                        console.log(`[Accapella] Running Docker command for ${fileId}`);
+                        const { stdout: aStdout, stderr: aStderr } = await execAsync(accapellaDocker);
+                        console.log(`[Accapella] Docker stdout:`, aStdout);
+                        if (aStderr) console.error(`[Accapella] Docker stderr:`, aStderr);
 
-            console.log(`[Instrumental] Running Docker command for ${fileId}`);
-            const { stdout, stderr } = await execAsync(dockerCommand);
-            console.log(`[Instrumental] Docker stdout:`, stdout);
-            if (stderr) console.error(`[Instrumental] Docker stderr:`, stderr);
+                        // Find output files
+                        const iFiles = await fs.readdir(instrumentalDir);
+                        const aFiles = await fs.readdir(accapellaDir);
+                        const instrumentalFile = iFiles.find(file => file.endsWith('.mp3'));
+                        const accapellaFile = aFiles.find(file => file.endsWith('.mp3'));
+                        if (!instrumentalFile) throw new Error(`No MP3 file found in instrumental output for ${fileId}`);
+                        if (!accapellaFile) throw new Error(`No MP3 file found in accapella output for ${fileId}`);
+                        const instrumentalPath = path.join(instrumentalDir, instrumentalFile);
+                        const accapellaPath = path.join(accapellaDir, accapellaFile);
 
-            const files = await fs.readdir(workingDir);
-            const exportedFile = files.find(file => file.endsWith('.mp3'));
+                        // Convert both to HLS
+                        console.log(`[Instrumental] Starting HLS conversion for ${fileId}`);
+                        await this.convertToHLS(instrumentalPath, fileId, true);
+                        console.log(`[Accapella] Starting HLS conversion for ${fileId}`);
+                        await this.convertToHLS(accapellaPath, fileId, 'accapella');
 
-            if (!exportedFile) {
-                throw new Error(`No MP3 file found in output directory for ${fileId}`);
-            }
+                        // Clean up working dirs if needed (optional)
+                        await fs.remove(instrumentalDir);
+                        await fs.remove(accapellaDir);
 
-            const exportedFilePath = path.join(workingDir, exportedFile);
-
-            // Convert instrumental to HLS
-            console.log(`[Instrumental] Starting HLS conversion for ${fileId}`);
-            await this.convertToHLS(exportedFilePath, fileId, true);
-
-            console.log(`[Instrumental] Process completed for ${fileId}`);
-            await fs.remove(workingDir);
-
-            return exportedFilePath;
-
-        } catch (error) {
-            console.error(`[Instrumental] Error processing ${fileId}:`, error);
-            const workingDir = path.join(CONFIG.PATHS.INSTRUMENTALS, fileId);
-            await fs.remove(workingDir).catch(console.error);
-            throw error;
+                        return { instrumentalPath, accapellaPath };
+                } catch (error) {
+                        console.error(`[Instrumental/Accapella] Error processing ${fileId}:`, error);
+                        await fs.remove(instrumentalDir).catch(() => {});
+                        await fs.remove(accapellaDir).catch(() => {});
+                        throw error;
+                }
         }
-    }
 
-    async convertToHLS(inputPath, fileId, isInstrumental) {
-        const hlsDir = path.join(CONFIG.PATHS.HLS, isInstrumental ? 'instrumentals' : 'originals', fileId);
+    /**
+     * Convert audio to HLS. If type is 'instrumental', 'accapella', or false (original).
+     */
+    async convertToHLS(inputPath, fileId, type) {
+        let subfolder;
+        if (type === true) subfolder = 'instrumentals';
+        else if (type === 'accapella') subfolder = 'accapellas';
+        else subfolder = 'originals';
+        const hlsDir = path.join(CONFIG.PATHS.HLS, subfolder, fileId);
         await fs.ensureDir(hlsDir);
-
         const outputPath = path.join(hlsDir, `${fileId}.m3u8`);
-        console.log(`[HLS] Starting conversion for ${fileId} (${isInstrumental ? 'instrumental' : 'original'})`);
-
+        console.log(`[HLS] Starting conversion for ${fileId} (${subfolder})`);
         return new Promise((resolve, reject) => {
             ffmpeg(inputPath)
                 .outputOptions([

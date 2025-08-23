@@ -24,8 +24,11 @@ class AudioQueue {
             }
         });
 
-        this.processor = new AudioProcessor();
-        this.setupQueueHandlers();
+    this.processor = new AudioProcessor();
+    // Lazy require pour éviter les cycles
+    const { VadQueue } = require('./VadQueue');
+    this.vadQueue = new VadQueue();
+    this.setupQueueHandlers();
     }
 
     setupQueueHandlers() {
@@ -58,29 +61,29 @@ class AudioQueue {
 
         // Handler pour la création d'instrumental
         this.instrumentalQueue.process(CONFIG.QUEUE.CONCURRENCY, async (job) => {
-            const { videoId } = job.data;
+            const { videoId, vad } = job.data;
             const originalPath = path.join(CONFIG.PATHS.ORIGINALS, `${videoId}.mp3`);
-
             try {
                 // Vérifier si le fichier original existe
                 if (!await fs.pathExists(originalPath)) {
                     console.log(`[Queue] Original file not found for ${videoId}, retrying download`);
-                    // Si le fichier n'existe pas, relancer le téléchargement
-                    await this.downloadQueue.add({ videoId, isInstrumental: true });
+                    await this.downloadQueue.add({ videoId, isInstrumental: true, vad });
                     throw new Error(`Original file not found: ${originalPath}`);
                 }
-
-                console.log(`[Queue] Starting instrumental process for ${videoId}`);
+                console.log(`[Queue] Starting instrumental/accapella process for ${videoId}`);
                 job.progress(10);
-
-                await this.processor.createInstrumental(videoId);
-
+                // Génère instrumental ET accapella
+                const { accapellaPath } = await this.processor.createInstrumentalAndAccapella(videoId);
+                job.progress(80);
+                // Lance le job VAD sur l'accapella seulement si demandé
+                if (vad) {
+                    await this.vadQueue.addToQueue(videoId, accapellaPath);
+                }
                 job.progress(100);
-                console.log(`[Queue] Instrumental completed for ${videoId}`);
-
+                console.log(`[Queue] Instrumental/Accapella${vad ? ' + VAD' : ''} completed for ${videoId}`);
                 return { success: true, videoId };
             } catch (error) {
-                console.error(`[Queue] Instrumental error for ${videoId}:`, error);
+                console.error(`[Queue] Instrumental/Accapella error for ${videoId}:`, error);
                 throw error;
             }
         });

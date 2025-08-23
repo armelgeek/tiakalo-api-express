@@ -32,6 +32,8 @@ function xor_encrypt(res, videoId, filePath) {
 
 router.get('/download/:videoId', async (req, res) => {
     const { videoId } = req.params;
+    // Option VAD via query string (?vad=true)
+    const vad = req.query.vad === 'true' || req.query.vad === '1';
     const filePath = path.resolve(process.cwd(), CONFIG.PATHS.ORIGINALS, `${videoId}.mp3`);
 
     try {
@@ -61,11 +63,11 @@ router.get('/download/:videoId', async (req, res) => {
 
             xor_encrypt(res, videoId, filePath);
 
-            // Queue instrumental generation in background
+            // Queue instrumental/accapella generation in background, VAD optionnel
             try {
                 const { instrumentalJob } = await audioQueue.getJobStatus(videoId);
                 if (!instrumentalJob) {
-                    await audioQueue.instrumentalQueue.add({ videoId });
+                    await audioQueue.instrumentalQueue.add({ videoId, vad });
                 }
             } catch (error) {
                 console.error('[Queue] Error adding instrumental job:', error);
@@ -98,7 +100,9 @@ router.get('/download/:videoId', async (req, res) => {
 // Route stream existante
 router.get('/stream/:videoId', async (req, res) => {
     const { videoId } = req.params;
-    const instrumental = true;
+    // Option instrumental et vad via query string (?instrumental=true&vad=true)
+    const instrumental = req.query.instrumental === 'true' || req.query.instrumental === '1';
+    const vad = req.query.vad === 'true' || req.query.vad === '1';
 
     console.log(`[DEBUG] Received request for videoId: ${videoId}, instrumental: ${instrumental}`);
 
@@ -142,13 +146,14 @@ router.get('/stream/:videoId', async (req, res) => {
             await audioQueue.addToQueue({
                 videoId,
                 isInstrumental: instrumental,
+                vad,
                 timestamp: new Date().toISOString()
             });
         }
 
         // Si on demande l'instrumental
         if (instrumental && originalExists && !instrumentalJob) {
-            await audioQueue.instrumentalQueue.add({ videoId });
+            await audioQueue.instrumentalQueue.add({ videoId, vad });
         }
 
         return res.json({ url: streamUrl });
