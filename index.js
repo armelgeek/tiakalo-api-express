@@ -1,9 +1,4 @@
-const vadTestRouter = require('./routes/vadtest');
 
-app.use('/', vadTestRouter);
-app.use('/', vadTestRouter);
-
-// Health check endpoint
 require('dotenv').config();
 const morgan = require('morgan');
 const express = require('express');
@@ -19,7 +14,9 @@ const { dashboardAuth } = require('./middleware/auth');
 const homedir = require('os').homedir();
 const path = require('path');
 const storagePath = path.join(homedir, 'tiakalo-storage');
+const vadTestRouter = require('./routes/vadtest');
 
+// Health check endpoint
 const app = express();
 const audioQueue = new AudioQueue();
 
@@ -52,6 +49,9 @@ app.use((req, res, next) => {
     console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
     next();
 });
+
+app.use('/', vadTestRouter);
+app.use('/', vadTestRouter);
 
 // Dans votre configuration Express
 app.use('/storage', express.static(storagePath));

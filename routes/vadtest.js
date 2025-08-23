@@ -43,11 +43,10 @@ router.post('/vad-test', upload.single('audio'), async (req, res) => {
 
 function runVadScript(audioPath, outputJson) {
   return new Promise((resolve, reject) => {
-    const py = spawn('python3', [
-      path.join(__dirname, '../services/vad_to_json.py'),
-      audioPath,
-      outputJson
-    ]);
+    // Utilise bash pour sourcer le venv puis lancer le script
+    const scriptPath = path.join(__dirname, '../services/vad_to_json.py');
+    const bashCmd = `source ~/silero-venv/bin/activate && python ${scriptPath} '${audioPath}' '${outputJson}'`;
+    const py = spawn('bash', ['-c', bashCmd]);
     let stderr = '';
     py.stderr.on('data', (data) => { stderr += data.toString(); });
     py.on('close', (code) => {
