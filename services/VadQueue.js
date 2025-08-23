@@ -1,0 +1,62 @@
+const Bull = require('bull');
+const { CONFIG } = require('../config');
+const fs = require('fs-extra');
+const path = require('path');
+const { spawn } = require('child_process');
+
+class VadQueue {
+    constructor() {
+        this.vadQueue = new Bull('vad-processing', {
+            redis: CONFIG.REDIS,
+            defaultJobOptions: {
+                removeOnComplete: false,
+                removeOnFail: false,
+                attempts: 2
+            }
+        });
+        this.setupQueueHandlers();
+    }
+
+    setupQueueHandlers() {
+        this.vadQueue.process(CONFIG.QUEUE.CONCURRENCY, async (job) => {
+            const { fileId, accapellaPath } = job.data;
+            const outputJson = path.join(CONFIG.PATHS.VAD, `${fileId}.json`);
+            try {
+                // Lancer le script Python pour générer le JSON VAD
+                await this.runVadScript(accapellaPath, outputJson);
+                return { success: true, fileId, outputJson };
+            } catch (error) {
+                console.error(`[VAD Queue] Error for ${fileId}:`, error);
+                throw error;
+            }
+        });
+        this.vadQueue.on('completed', (job) => {
+            console.log(`✅ vad-processing completed for ${job.data.fileId}`);
+        });
+        this.vadQueue.on('failed', (job, error) => {
+            console.error(`❌ vad-processing failed for ${job.data.fileId}:`, error);
+        });
+    }
+
+    async runVadScript(accapellaPath, outputJson) {
+        return new Promise((resolve, reject) => {
+            const py = spawn('python3', [
+                path.join(__dirname, 'vad_to_json.py'),
+                accapellaPath,
+                outputJson
+            ]);
+            let stderr = '';
+            py.stderr.on('data', (data) => { stderr += data.toString(); });
+            py.on('close', (code) => {
+                if (code === 0) resolve();
+                else reject(new Error(stderr || `vad_to_json.py exited with code ${code}`));
+            });
+        });
+    }
+
+    async addToQueue(fileId, accapellaPath) {
+        return this.vadQueue.add({ fileId, accapellaPath });
+    }
+}
+
+module.exports = { VadQueue };
