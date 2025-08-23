@@ -1,3 +1,9 @@
+const vadTestRouter = require('./routes/vadtest');
+
+app.use('/', vadTestRouter);
+app.use('/', vadTestRouter);
+
+// Health check endpoint
 require('dotenv').config();
 const morgan = require('morgan');
 const express = require('express');
