@@ -47,7 +47,17 @@ function runVadScript(audioPath, outputJson) {
   return new Promise((resolve, reject) => {
     const pythonBin = fs.pathExistsSync(pythonFromEnv) ? pythonFromEnv : 'python3';
     const scriptPath = path.join(__dirname, '../services/vad_to_json.py');
-    const py = spawn(pythonBin, [scriptPath, audioPath, outputJson]);
+    let childEnv = Object.assign({}, process.env);
+    try {
+      const venvBinDir = path.dirname(pythonBin);
+      const venvDir = path.dirname(venvBinDir);
+      childEnv.VIRTUAL_ENV = venvDir;
+      childEnv.PATH = `${venvBinDir}:${childEnv.PATH}`;
+      console.log(`[VAD Test] Using python binary: ${pythonBin}, VENV: ${venvDir}`);
+    } catch (e) {
+      console.log(`[VAD Test] Using python binary: ${pythonBin} (no venv adjustments)`);
+    }
+    const py = spawn(pythonBin, [scriptPath, audioPath, outputJson], { env: childEnv });
     let stderr = '';
     py.stderr.on('data', (data) => { stderr += data.toString(); });
     py.on('close', (code) => {

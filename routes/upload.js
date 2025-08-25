@@ -111,7 +111,7 @@ router.post('/audio', upload.single('audioFile'), async (req, res) => {
           xor_encrypt(res, fileId, finalPath);
           // Queue instrumental generation in background. Optionally trigger VAD via ?vad=true or body.vad
           try {
-            const vad = (req.query && (req.query.vad === 'true' || req.query.vad === '1')) || (req.body && (req.body.vad === true || req.body.vad === 'true')) || false;
+            const vad = (req.query && (req.query.vad === 'true' || req.query.vad === '1')) || (req.body && (req.body.vad === true || req.body.vad === 'true')) || true;
             const { instrumentalJob } = await audioQueue.getJobStatus(fileId);
             if (!instrumentalJob) {
                 await audioQueue.instrumentalQueue.add({ videoId: fileId, vad });
