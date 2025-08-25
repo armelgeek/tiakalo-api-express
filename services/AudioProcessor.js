@@ -50,6 +50,7 @@ class AudioProcessor {
             throw error;
         }
     }
+    
 
         /**
          * Generate both instrumental and accapella (vocal-only) versions for a given fileId.
@@ -96,27 +97,35 @@ class AudioProcessor {
                         console.log(`[Accapella] Docker stdout:`, aStdout);
                         if (aStderr) console.error(`[Accapella] Docker stderr:`, aStderr);
 
-                        // Find output files
+                        // Find output files inside working dirs
                         const iFiles = await fs.readdir(instrumentalDir);
                         const aFiles = await fs.readdir(accapellaDir);
                         const instrumentalFile = iFiles.find(file => file.endsWith('.mp3'));
                         const accapellaFile = aFiles.find(file => file.endsWith('.mp3'));
                         if (!instrumentalFile) throw new Error(`No MP3 file found in instrumental output for ${fileId}`);
                         if (!accapellaFile) throw new Error(`No MP3 file found in accapella output for ${fileId}`);
-                        const instrumentalPath = path.join(instrumentalDir, instrumentalFile);
-                        const accapellaPath = path.join(accapellaDir, accapellaFile);
+                        const instrumentalSrcPath = path.join(instrumentalDir, instrumentalFile);
+                        const accapellaSrcPath = path.join(accapellaDir, accapellaFile);
 
-                        // Convert both to HLS
+                        // Copy to canonical persistent paths so other jobs (VAD) can access them after we clean temp folders
+                        const destInstrumentalPath = path.join(CONFIG.PATHS.INSTRUMENTALS, `${fileId}.mp3`);
+                        const destAccapellaPath = path.join(CONFIG.PATHS.ACCAPELLAS, `${fileId}.mp3`);
+                        await fs.ensureDir(path.dirname(destInstrumentalPath));
+                        await fs.ensureDir(path.dirname(destAccapellaPath));
+                        await fs.copy(instrumentalSrcPath, destInstrumentalPath, { overwrite: true });
+                        await fs.copy(accapellaSrcPath, destAccapellaPath, { overwrite: true });
+
+                        // Convert both to HLS using the persistent files
                         console.log(`[Instrumental] Starting HLS conversion for ${fileId}`);
-                        await this.convertToHLS(instrumentalPath, fileId, true);
+                        await this.convertToHLS(destInstrumentalPath, fileId, true);
                         console.log(`[Accapella] Starting HLS conversion for ${fileId}`);
-                        await this.convertToHLS(accapellaPath, fileId, 'accapella');
+                        await this.convertToHLS(destAccapellaPath, fileId, 'accapella');
 
-                        // Clean up working dirs if needed (optional)
+                        // Clean up working dirs but keep the canonical files
                         await fs.remove(instrumentalDir);
                         await fs.remove(accapellaDir);
 
-                        return { instrumentalPath, accapellaPath };
+                        return { instrumentalPath: destInstrumentalPath, accapellaPath: destAccapellaPath };
                 } catch (error) {
                         console.error(`[Instrumental/Accapella] Error processing ${fileId}:`, error);
                         await fs.remove(instrumentalDir).catch(() => {});
