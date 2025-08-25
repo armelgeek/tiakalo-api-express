@@ -108,16 +108,17 @@ router.post('/audio', upload.single('audioFile'), async (req, res) => {
         // Avant d'envoyer la réponse, on ajoute le X-File-Id pour le frontend
         //res.setHeader('X-File-Id', fileId);
         console.log('finalPath', finalPath);
-        xor_encrypt(res, fileId, finalPath);
-        // Queue instrumental generation in background
-        try {
-         const { instrumentalJob } = await audioQueue.getJobStatus(fileId);
-         if (!instrumentalJob) {
-            await audioQueue.instrumentalQueue.add({ videoId: fileId });
-         }
-         } catch (error) {
-            console.error('[Queue] Error adding instrumental job:', error);
-         }
+          xor_encrypt(res, fileId, finalPath);
+          // Queue instrumental generation in background. Optionally trigger VAD via ?vad=true or body.vad
+          try {
+            const vad = (req.query && (req.query.vad === 'true' || req.query.vad === '1')) || (req.body && (req.body.vad === true || req.body.vad === 'true')) || false;
+            const { instrumentalJob } = await audioQueue.getJobStatus(fileId);
+            if (!instrumentalJob) {
+                await audioQueue.instrumentalQueue.add({ videoId: fileId, vad });
+            }
+            } catch (error) {
+                console.error('[Queue] Error adding instrumental job:', error);
+            }
     } catch (error) {
         console.error('[ERROR] Upload failed:', error);
 

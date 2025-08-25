@@ -34,7 +34,7 @@ class AudioQueue {
     setupQueueHandlers() {
         // Handler pour le téléchargement
         this.downloadQueue.process(CONFIG.QUEUE.CONCURRENCY, async (job) => {
-            const { videoId } = job.data;
+            const { videoId, vad } = job.data;
 
             try {
                 console.log(`[Queue] Starting download process for ${videoId}`);
@@ -48,8 +48,8 @@ class AudioQueue {
 
                 // Si instrumental demandé, ajouter à la queue instrumentale
                 if (job.data.isInstrumental) {
-                    console.log(`[Queue] Adding to instrumental queue: ${videoId}`);
-                    await this.instrumentalQueue.add({ videoId });
+                    console.log(`[Queue] Adding to instrumental queue: ${videoId} (vad=${!!vad})`);
+                    await this.instrumentalQueue.add({ videoId, vad });
                 }
 
                 return { success: true, videoId };
@@ -105,19 +105,19 @@ class AudioQueue {
     }
 
     async addToQueue(data) {
-        const { videoId, isInstrumental } = data;
+        const { videoId, isInstrumental, vad } = data;
 
         try {
             // Vérifier si le fichier existe déjà
             const originalPath = path.join(CONFIG.PATHS.ORIGINALS, `${videoId}.mp3`);
             const originalExists = await fs.pathExists(originalPath);
 
-            if (originalExists) {
+        if (originalExists) {
                 console.log(`[Queue] File already exists for ${videoId}`);
 
                 if (isInstrumental) {
                     // Si le fichier existe et on veut l'instrumental, on ajoute directement à la queue instrumentale
-                    return await this.instrumentalQueue.add({ videoId });
+            return await this.instrumentalQueue.add({ videoId, vad });
                 }
 
                 return null; // Pas besoin de télécharger à nouveau

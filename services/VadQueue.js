@@ -39,12 +39,12 @@ class VadQueue {
     }
 
     async runVadScript(accapellaPath, outputJson) {
+        const os = require('os');
+        const pythonFromEnv = process.env.SILERO_PYTHON || path.join(os.homedir(), 'silero-venv', 'bin', 'python');
         return new Promise((resolve, reject) => {
-            const py = spawn('python3', [
-                path.join(__dirname, 'vad_to_json.py'),
-                accapellaPath,
-                outputJson
-            ]);
+            const pythonBin = fs.pathExistsSync(pythonFromEnv) ? pythonFromEnv : 'python3';
+            const scriptPath = path.join(__dirname, 'vad_to_json.py');
+            const py = spawn(pythonBin, [scriptPath, accapellaPath, outputJson]);
             let stderr = '';
             py.stderr.on('data', (data) => { stderr += data.toString(); });
             py.on('close', (code) => {
