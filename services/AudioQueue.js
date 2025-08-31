@@ -2,6 +2,7 @@ const Bull = require('bull');
 const { AudioProcessor } = require('./AudioProcessor');
 const { CONFIG } = require('../config');
 const fs = require('fs-extra');
+const { sendJobWebhook } = require('./webhook');
 const path = require('path');
 
 class AudioQueue {
@@ -35,6 +36,7 @@ class AudioQueue {
         // Handler pour le téléchargement
         this.downloadQueue.process(CONFIG.QUEUE.CONCURRENCY, async (job) => {
             const { videoId, vad } = job.data;
+            await sendJobWebhook('start', 'download', { videoId, vad });
 
             try {
                 console.log(`[Queue] Starting download process for ${videoId}`);
@@ -45,16 +47,19 @@ class AudioQueue {
 
                 job.progress(100);
                 console.log(`[Queue] Download completed for ${videoId}`);
+                await sendJobWebhook('success', 'download', { videoId, vad });
 
                 // Si instrumental demandé, ajouter à la queue instrumentale
                 if (job.data.isInstrumental) {
                     console.log(`[Queue] Adding to instrumental queue: ${videoId} (vad=${!!vad})`);
+                    await sendJobWebhook('queued', 'instrumental', { videoId, vad });
                     await this.instrumentalQueue.add({ videoId, vad });
                 }
 
                 return { success: true, videoId };
             } catch (error) {
                 console.error(`[Queue] Download error for ${videoId}:`, error);
+                await sendJobWebhook('error', 'download', { videoId, vad }, { error: error.message });
                 throw error;
             }
         });
@@ -62,6 +67,7 @@ class AudioQueue {
         // Handler pour la création d'instrumental
         this.instrumentalQueue.process(CONFIG.QUEUE.CONCURRENCY, async (job) => {
             const { videoId, vad } = job.data;
+            await sendJobWebhook('start', 'instrumental', { videoId, vad });
             const originalPath = path.join(CONFIG.PATHS.ORIGINALS, `${videoId}.mp3`);
             try {
                 // Vérifier si le fichier original existe
@@ -77,13 +83,16 @@ class AudioQueue {
                 job.progress(80);
                 // Lance le job VAD sur l'accapella seulement si demandé
                 if (vad) {
+                    await sendJobWebhook('queued', 'vad', { videoId, accapellaPath });
                     await this.vadQueue.addToQueue(videoId, accapellaPath);
                 }
                 job.progress(100);
                 console.log(`[Queue] Instrumental/Accapella${vad ? ' + VAD' : ''} completed for ${videoId}`);
+                await sendJobWebhook('success', 'instrumental', { videoId, vad });
                 return { success: true, videoId };
             } catch (error) {
                 console.error(`[Queue] Instrumental/Accapella error for ${videoId}:`, error);
+                await sendJobWebhook('error', 'instrumental', { videoId, vad }, { error: error.message });
                 throw error;
             }
         });

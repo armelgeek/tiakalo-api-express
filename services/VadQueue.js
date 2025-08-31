@@ -3,6 +3,7 @@ const { CONFIG } = require('../config');
 const fs = require('fs-extra');
 const path = require('path');
 const { spawn } = require('child_process');
+const { sendJobWebhook } = require('./webhook');
 
 class VadQueue {
     constructor() {
@@ -21,12 +22,15 @@ class VadQueue {
         this.vadQueue.process(CONFIG.QUEUE.CONCURRENCY, async (job) => {
             const { fileId, accapellaPath } = job.data;
             const outputJson = path.join(CONFIG.PATHS.VAD, `${fileId}.json`);
+            await sendJobWebhook('start', 'vad', { fileId, accapellaPath });
             try {
                 // Lancer le script Python pour générer le JSON VAD
                 await this.runVadScript(accapellaPath, outputJson);
+                await sendJobWebhook('success', 'vad', { fileId, accapellaPath, outputJson });
                 return { success: true, fileId, outputJson };
             } catch (error) {
                 console.error(`[VAD Queue] Error for ${fileId}:`, error);
+                await sendJobWebhook('error', 'vad', { fileId, accapellaPath }, { error: error.message });
                 throw error;
             }
         });
