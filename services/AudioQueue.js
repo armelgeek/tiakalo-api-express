@@ -76,22 +76,16 @@ class AudioQueue {
                     await this.downloadQueue.add({ videoId, isInstrumental: true, vad });
                     throw new Error(`Original file not found: ${originalPath}`);
                 }
-                console.log(`[Queue] Starting instrumental/accapella process for ${videoId}`);
+                console.log(`[Queue] Starting instrumental process for ${videoId}`);
                 job.progress(10);
-                // Génère instrumental ET accapella
-                const { accapellaPath } = await this.processor.createInstrumentalAndAccapella(videoId);
-                job.progress(80);
-                // Lance le job VAD sur l'accapella seulement si demandé
-                if (vad) {
-                    await sendJobWebhook('queued', 'vad', { videoId, accapellaPath });
-                    await this.vadQueue.addToQueue(videoId, accapellaPath);
-                }
+                // Génère instrumental
+                await this.processor.createInstrumental(videoId);
+
                 job.progress(100);
-                console.log(`[Queue] Instrumental/Accapella${vad ? ' + VAD' : ''} completed for ${videoId}`);
                 await sendJobWebhook('success', 'instrumental', { videoId, vad });
                 return { success: true, videoId };
             } catch (error) {
-                console.error(`[Queue] Instrumental/Accapella error for ${videoId}:`, error);
+                console.error(`[Queue] Instrumental error for ${videoId}:`, error);
                 await sendJobWebhook('error', 'instrumental', { videoId, vad }, { error: error.message });
                 throw error;
             }
