@@ -110,14 +110,12 @@ router.get('/stream/:videoId', async (req, res) => {
         await ensureDirectories();
 
         // Déterminer quelle URL retourner selon le paramètre instrumental
-        const streamUrl = instrumental
-            ? `${CONFIG.SERVER.host}/storage/hls/instrumentals/${videoId}/${videoId}.m3u8`
-            : `${CONFIG.SERVER.host}/storage/hls/originals/${videoId}/${videoId}.m3u8`;
-
+        const streamUrl = `${CONFIG.SERVER.host}/storage/hls/instrumentals/${videoId}/${videoId}.m3u8`
+        
         // Vérifier si le fichier demandé existe déjà en HLS
         const requestedFileExists = await fs.pathExists(
             path.join(CONFIG.PATHS.HLS,
-                instrumental ? 'instrumentals' : 'originals',
+                'instrumentals',
                 videoId,
                 `${videoId}.m3u8`
             )
@@ -145,7 +143,7 @@ router.get('/stream/:videoId', async (req, res) => {
         if (!originalExists && !downloadJob) {
             await audioQueue.addToQueue({
                 videoId,
-                isInstrumental: instrumental,
+                isInstrumental: true,
                 vad,
                 timestamp: new Date().toISOString()
             });
